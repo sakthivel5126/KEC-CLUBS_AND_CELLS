@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CCC (CSE Coding Club) - KEC</title>
+  
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    /* ---------- Fade-In Animation ---------- */
+    body {
+      opacity: 0;
+      animation: fadeIn 1.5s ease forwards;
+      font-family: "Poppins", sans-serif;
+      margin: 0;
+      color: #fff;
+      background: linear-gradient(135deg, #1a365d 0%, #2a4b7c 50%, #3a5f9a 100%);
+      min-height: 100vh;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ---------- Page Theme ---------- */
+    .club-banner {
+      background: linear-gradient(135deg, #1a365d, #2a4b7c);
+      color: #64ffda;
+      padding: 4rem 0;
+      margin-bottom: 2rem;
+      box-shadow: 0 0 25px rgba(100, 255, 218, 0.2);
+    }
+    
+    .club-logo-large {
+      width: 200px;
+      height: 200px;
+      object-fit: contain;
+      background: white;
+      padding: 15px;
+      border-radius: 50%;
+      border: 4px solid #64ffda;
+      box-shadow: 0 0 40px rgba(100, 255, 218, 0.3);
+      margin: 0 auto 1.5rem;
+      display: block;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    
+    .club-logo-large:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 60px rgba(100, 255, 218, 0.5);
+    }
+    
+    .section-title {
+      position: relative;
+      margin-bottom: 2.5rem;
+      text-align: center;
+      color: #64ffda;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+    
+    .section-title:after {
+      content: '';
+      display: block;
+      width: 80px;
+      height: 4px;
+      background: #7dffdf;
+      margin: 15px auto 0;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+    
+    .back-to-clubs {
+      background-color: rgba(10, 25, 47, 0.9);
+      padding: 15px 0;
+      margin-bottom: 30px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    }
+    
+    .office-bearer-card {
+      transition: transform 0.3s, box-shadow 0.3s;
+      margin-bottom: 1.5rem;
+      height: 100%;
+      border: none;
+      border-radius: 10px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(100, 255, 218, 0.3);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+      color: #fff;
+    }
+    
+    .office-bearer-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 30px rgba(100, 255, 218, 0.1);
+      border: 1px solid rgba(100, 255, 218, 0.3);
+    }
+    
+    .bearer-img {
+      width: 150px;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 50%;
+      margin: 0 auto 15px;
+      border: 4px solid #64ffda;
+      box-shadow: 0 0 20px rgba(100, 255, 218, 0.3);
+    }
+    
+    .contact-icon {
+      font-size: 2.5rem;
+      color: #64ffda;
+      margin-bottom: 15px;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+    
+    .btn-outline-primary {
+      color: #64ffda;
+      border-color: #64ffda;
+    }
+    
+    .btn-outline-primary:hover {
+      background-color: #64ffda;
+      color: #0a192f;
+      border-color: #64ffda;
+    }
+    
+    .card {
+      background: rgba(26, 54, 93, 0.8);
+      border: 1px solid rgba(100, 255, 218, 0.2);
+      color: #fff;
+    }
+    
+    .text-muted {
+      color: #e0e0e0 !important;
+    }
+    
+    footer {
+      background: rgba(255, 255, 255, 0.15);
+      color: #0a192f;
+      border-top: 1px solid rgba(100, 255, 218, 0.3);
+      padding: 20px 0;
+      margin-top: 50px;
+      box-shadow: 0 -5px 15px rgba(0,0,0,0.2);
+    }
+    
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 10px;
+    }
+    
+    ::-webkit-scrollbar-track {
+      background: #2a4b7c;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+      background: #7dffdf;
+      border-radius: 5px;
+    }
+    
+    ::-webkit-scrollbar-thumb:hover {
+      background: #6ad9cf;
+    }
+  </style>
+</head>
+<body>
+  <!-- Back to Clubs Navigation -->
+  <div class="back-to-clubs">
+    <div class="container">
+      <a href="index.html" class="btn btn-outline-primary">
+        <i class="fas fa-arrow-left me-2"></i>Back to All Clubs
+      </a>
+    </div>
+  </div>
+
+  <!-- Hero Section -->
+  <header class="club-banner text-center">
+    <div class="container">
+      <img src="CCC logo.jpg" alt="CCC Logo" class="club-logo-large" style="width: 200px; height: 200px; object-fit: contain; background: white; padding: 10px; border-radius: 15%;">
+      <h1 class="display-4 fw-bold mb-3">CSE Coding Club (CCC)</h1>
+      <p class="lead mb-4">Fostering coding excellence and competitive programming skills among CSE students</p>
+    </div>
+  </header>
+
+  <!-- About Section -->
+  <section id="about" class="py-5">
+    <div class="container">
+      <h2 class="section-title">About CCC</h2>
+      <div class="row align-items-center">
+        <div class="col-lg-6">
+          <h3 class="mb-4" style="color: #ffcc66;">Welcome to CSE Coding Club</h3>
+          <p class="lead" style="color: #fff;">The CSE Coding Club (CCC) is a technical community of passionate coders and problem solvers from the Computer Science Department.</p>
+          <p style="color: #eee;">Our mission is to create a competitive coding culture among students, enhance their problem-solving skills, and prepare them for technical interviews and coding competitions.</p>
+          <p style="color: #eee;">We organize regular coding contests, workshops, and training sessions on Data Structures, Algorithms, and Competitive Programming.</p>
+        </div>
+        <div class="col-lg-6">
+          <img src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Coding" class="img-fluid rounded shadow-lg" style="border: 2px solid #ffcc66; box-shadow: 0 0 30px rgba(255, 153, 51, 0.5) !important;">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Office Bearers Section -->
+  <section id="office-bearers" class="py-5" style="background: rgba(0,0,0,0.3);">
+    <div class="container">
+      <h2 class="section-title">Our Team</h2>
+      
+      <div class="row g-4">
+        <!-- Secretary -->
+        <div class="col-md-6 col-lg-4">
+          <div class="office-bearer-card text-center p-4">
+            <h4 style="color: #64ffda; margin-bottom: 1rem;">Secretary</h4>
+            <div class="d-flex flex-wrap justify-content-center">
+              <p class="mb-0">Divya</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Treasurers -->
+        <div class="col-md-6 col-lg-4">
+          <div class="office-bearer-card text-center p-4">
+            <h4 style="color: #64ffda; margin-bottom: 1rem;">Treasurers</h4>
+            <div class="d-flex flex-column">
+              <p class="mb-1">Ragulandiran</p>
+              <p class="mb-0">Shubha Shree</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Joint Secretaries -->
+        <div class="col-md-6 col-lg-4">
+          <div class="office-bearer-card text-center p-4">
+            <h4 style="color: #64ffda; margin-bottom: 1rem;">Joint Secretaries</h4>
+            <div class="d-flex flex-column">
+              <p class="mb-1">Dharanees</p>
+              <p class="mb-1">Rakeshraj</p>
+              <p class="mb-1">Varunkumar</p>
+              <p class="mb-0">Varshini</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Executive Members -->
+        <div class="col-12">
+          <div class="office-bearer-card p-4">
+            <h4 class="text-center mb-4" style="color: #64ffda;">Executive Members</h4>
+            <div class="row g-3 text-center">
+              <div class="col-6 col-md-4 col-lg-2">
+                <p class="mb-0">Soorya Prabhu</p>
+              </div>
+              <div class="col-6 col-md-4 col-lg-2">
+                <p class="mb-0">Inbakumaran</p>
+              </div>
+              <div class="col-6 col-md-4 col-lg-2">
+                <p class="mb-0">Santhiya</p>
+              </div>
+              <div class="col-6 col-md-4 col-lg-2">
+                <p class="mb-0">Vishnu</p>
+              </div>
+              <div class="col-6 col-md-4 col-lg-2">
+                <p class="mb-0">Vaishnavi</p>
+              </div>
+              <div class="col-6 col-md-4 col-lg-2">
+                <p class="mb-0">Rohith</p>
+              </div>
+              <div class="col-6 col-md-4 col-lg-2">
+                <p class="mb-0">Vaishnavi</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact Section -->
+  <section id="contact" class="py-5">
+    <div class="container">
+      <h2 class="section-title">Contact Us</h2>
+      <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-4">
+          <div class="p-4 rounded-3 office-bearer-card text-center">
+            <i class="fas fa-envelope contact-icon"></i>
+            <h4 style="color: #ffcc66;">Email</h4>
+            <p class="mb-0">
+              <a href="mailto:ccc@kec.ac.in" style="color: #ffcc66; text-decoration: none;">
+                ccc@kec.ac.in
+              </a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="py-4">
+    <div class="container text-center">
+      <p class="mb-0">&copy; 2025 CSE Coding Club (CCC), KEC. All Rights Reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

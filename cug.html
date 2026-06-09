@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CUG - Cloud User Group | KEC</title>
+
+  <style>
+    /* ---------- Fade-In Animation ---------- */
+    body {
+      opacity: 0;
+      animation: fadeIn 1.5s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ---------- Page Theme ---------- */
+    body {
+      font-family: "Poppins", sans-serif;
+      margin: 0;
+      color: #003366;
+      /* Sky Cloud Gradient Background */
+      background: linear-gradient(135deg, #e6f7ff 0%, #b3e0ff 50%, #80ccff 100%);
+      min-height: 100vh;
+    }
+
+    header {
+      text-align: center;
+      padding: 60px 20px;
+      background: linear-gradient(135deg, #3399ff, #0066cc);
+      color: #fff;
+      box-shadow: 0 0 25px rgba(0, 102, 204, 0.4);
+    }
+
+    header img {
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      border: 4px solid #ffffff;
+      box-shadow: 0 0 40px rgba(0, 102, 204, 0.6);
+      transition: transform 0.3s, box-shadow 0.3s;
+      background: #fff;
+    }
+
+    header img:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 60px rgba(0, 102, 204, 0.9);
+    }
+
+    nav {
+      text-align: center;
+      background: #004080;
+      padding: 15px 0;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    nav a {
+      color: #ffffff;
+      text-decoration: none;
+      margin: 0 20px;
+      transition: color 0.3s;
+    }
+
+    nav a:hover {
+      color: #ffcc00;
+    }
+
+    section {
+      padding: 60px 20px;
+      text-align: center;
+    }
+
+    h2 {
+      color: #004080;
+      margin-bottom: 20px;
+    }
+
+    p {
+      color: #003366;
+      line-height: 1.7;
+    }
+
+    .office-bearers {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-top: 30px;
+    }
+
+    .bearer-card {
+      background: #ffffff;
+      border: 2px solid #3399ff;
+      border-radius: 10px;
+      padding: 20px;
+      transition: transform 0.3s;
+      color: #003366;
+    }
+
+    .bearer-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 0 25px rgba(51, 153, 255, 0.5);
+    }
+
+    .bearer-card img {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      border: 2px solid #3399ff;
+      margin-bottom: 10px;
+    }
+
+    footer {
+      background: #004080;
+      color: #fff;
+      text-align: center;
+      padding: 20px;
+    }
+
+    footer p {
+      position: relative;
+      z-index: 2;
+      margin: 0;
+      font-size: 1em;
+    }
+
+    /* ---------- Register Highlight ---------- */
+    .reg-cta {
+      text-align:center;
+      margin: 20px 0;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      gap: 10px;
+    }
+    .reg-highlight .arrow {
+      font-size: 28px;
+      color: #0066cc;
+      display:inline-block;
+      animation: nudge 1s ease-in-out infinite;
+    }
+    @keyframes nudge {
+      0% { transform: translateX(0); opacity: 0.9; }
+      50% { transform: translateX(8px); opacity: 1; }
+      100% { transform: translateX(0); opacity: 0.9; }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <img src="cuglogo.jpg" alt="CUG Logo">
+    <h1>CUG - Cloud User Group</h1>
+    <p>Kongu Engineering College</p>
+  </header>
+
+  <nav>
+    <a href="index.html">← Back to Clubs</a>
+    <a href="#about">About</a>
+    <a href="#office-bearers">Office Bearers</a>
+    <a href="#contact">Contact</a>
+  </nav>
+
+  <section id="about">
+    <h2>About Us</h2>
+    <p>
+      The Cloud User Group (CUG) at KEC is dedicated to exploring cloud computing,
+      DevOps practices, and scalable applications. We organize workshops, cloud
+      certifications guidance, and real-world projects to prepare students for
+      the future of IT infrastructure.
+    </p>
+  </section>
+
+  <div style="max-width:920px;margin: 0 auto; padding: 0 16px;">
+    <div style="margin: 10px 0 22px; border: 1px solid rgba(0,102,204,0.25); background: linear-gradient(180deg, #eef6ff, #ffffff); border-radius: 12px; padding: 16px 18px; box-shadow: 0 6px 18px rgba(0,60,120,0.08);">
+      <div style="display:flex; gap:12px; align-items:flex-start;">
+        <div style="flex:0 0 36px; height:36px; border-radius:50%; background:#e0efff; display:flex; align-items:center; justify-content:center; color:#004080; font-weight:700;">i</div>
+        <div style="flex:1;">
+          <div style="font-weight:700; color:#003a75;">Cloud User Group Membership</div>
+          <div style="color:#134; font-size:0.95rem; line-height:1.6;">
+            Apply to join the CUG. Choose your preferred role: <strong>Member</strong>, <strong>Executive</strong>, <strong>Secretary</strong>, <strong>Joint Secretary</strong>, or <strong>Treasurer</strong>. Submissions are reviewed by the admin.
+          </div>
+          <div class="reg-cta reg-highlight" style="margin-top:12px;">
+            <span class="arrow" aria-hidden="true">👉</span>
+            <button id="openRegBtn" style="background:#0066cc;color:#fff;border:none;padding:10px 16px;border-radius:8px;cursor:pointer;">Register</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section id="join-us" style="padding: 40px 20px; text-align: center; display:none;">
+    <h2>Join CUG</h2>
+    <p>Register to become a member of the Cloud User Group. Select the position you are applying for.</p>
+    <form id="clubRegistrationForm" style="max-width: 540px; margin: 0 auto; text-align: left;">
+      <input type="hidden" id="reg_club" value="cug">
+
+      <div style="margin-bottom: 12px;">
+        <label for="reg_name">Name *</label>
+        <input type="text" id="reg_name" required style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px;">
+      </div>
+      <div style="margin-bottom: 12px;">
+        <label for="reg_email">Email</label>
+        <input type="email" id="reg_email" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px;">
+      </div>
+      <div style="margin-bottom: 12px;">
+        <label for="reg_department">Department *</label>
+        <select id="reg_department" required style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px;">
+          <option value="">-- Select Department --</option>
+          <option value="CSE">CSE</option>
+          <option value="IT">IT</option>
+          <option value="ECE">ECE</option>
+          <option value="EEE">EEE</option>
+          <option value="MECH">MECH</option>
+          <option value="CIVIL">CIVIL</option>
+        </select>
+      </div>
+      <div style="margin-bottom: 12px;">
+        <label for="reg_year">Year *</label>
+        <select id="reg_year" required style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px;">
+          <option value="">-- Select Year --</option>
+          <option value="I">I</option>
+          <option value="II">II</option>
+          <option value="III">III</option>
+          <option value="IV">IV</option>
+        </select>
+      </div>
+      <div style="margin-bottom: 12px;">
+        <label for="reg_role">Applying For</label>
+        <select id="reg_role" style="width: 100%; padding: 10px; border: 1px solid #3399ff; border-radius: 8px; background:#fff; color:#003366;">
+          <option value="Member">Member</option>
+          <option value="Executive">Executive</option>
+          <option value="Secretary">Secretary</option>
+          <option value="Joint Secretary">Joint Secretary</option>
+          <option value="Treasurer">Treasurer</option>
+        </select>
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <label for="reg_phone">Phone</label>
+        <input type="tel" id="reg_phone" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px;">
+      </div>
+      <button type="submit" style="background:#0066cc;color:#fff;border:none;padding:10px 16px;border-radius:8px;cursor:pointer;">Submit Registration</button>
+      <div id="reg_success" style="display:none;color:#0a8f3a;margin-top:10px;">Thanks! Your registration has been submitted.</div>
+    </form>
+  </section>
+
+  <section id="office-bearers">
+    <h2>Office Bearers</h2>
+    <div class="office-bearers">
+      <div class="bearer-card">
+        <img src="E:\club\Dhanush secretary cug.jpg" alt="Secretary">
+        <h3>Dhanush</h3>
+        <p>Secretary</p>
+      </div>
+      <div class="bearer-card">
+        <img src=" cug.jpg" alt="Vice President">
+        <h3>Aadhi</h3>
+        <p>Treasurer</p>
+      </div>
+      <div class="bearer-card">
+        <img src="E:\club\harish cug mediateam.png" alt="Media Team">
+        <h3>Harish</h3>
+        <p>Media Team</p>
+      </div>
+      <div class="bearer-card">
+        <img src="E:\club\rohith newsletter association.png " alt="Executive member">
+        <h3>Rohith</h3>
+        <p>Executive Member</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <h2>Contact Us</h2>
+    <p>Email: cug@kongu.ac.in<br>LinkedIn: @kec_cug</p>
+  </section>
+
+  <footer>
+    &copy; 2025 Cloud User Group (CUG), KEC. All Rights Reserved.
+  </footer>
+  <script src="registration .js"></script>
+  <script>
+    initRegistrationForm('cug');
+
+    (function(){
+      const btn = document.getElementById('openRegBtn');
+      const sec = document.getElementById('join-us');
+      if(btn && sec){
+        btn.addEventListener('click', ()=>{
+          sec.style.display = 'block';
+          sec.scrollIntoView({behavior:'smooth', block:'start'});
+          const arrow = document.querySelector('.reg-cta .arrow');
+          if (arrow) arrow.style.display = 'none';
+        });
+      }
+    })();
+  </script>
+
+</body>
+</html>

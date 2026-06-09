@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Karate & Martial Arts Club - Office Bearers 2025</title>
+  <style>
+    body {
+      background-color: #1e2a44;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      text-align: center;
+      padding: 20px;
+      background-color: #1e2a44;
+    }
+    header img {
+      width: 100px;
+    }
+    header h1 {
+      color: #ffd700;
+      margin: 10px 0;
+      font-size: 2.5em;
+    }
+    header p {
+      color: #ccc;
+      font-size: 1.1em;
+    }
+    .categories {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .categories button {
+      background-color: #3a5578;
+      border: none;
+      padding: 10px 20px;
+      color: #fff;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.9em;
+    }
+    .categories button:hover {
+      background-color: #4a6699;
+    }
+    .bearers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      padding: 20px;
+    }
+    .bearer-card {
+      background-color: #2a4066;
+      padding: 15px;
+      text-align: center;
+      border-radius: 10px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    }
+    .bearer-card h3 {
+      color: #ffd700;
+      margin: 5px 0;
+      font-size: 1.2em;
+    }
+    .bearer-card p {
+      color: #00ff00;
+      margin: 5px 0;
+      font-size: 1em;
+    }
+    .back-button {
+      display: none;
+      margin: 20px auto;
+      padding: 10px 20px;
+      background-color: #0a4c8a;
+      color: #fff;
+      border: none;
+      border-radius: 20px;
+      cursor: pointer;
+    }
+    .back-button:hover {
+      background-color: #082f5a;
+    }
+    footer {
+      background-color: #1b263b;
+      color: #fff;
+      padding: 20px 0;
+      text-align: left;
+      margin-top: 20px;
+    }
+    .footer-container {
+      display: flex;
+      justify-content: space-around;
+      max-width: 1200px;
+      margin: 0 auto;
+      flex-wrap: wrap;
+    }
+    .footer-column {
+      flex: 1;
+      min-width: 200px;
+      padding: 0 20px;
+    }
+    .footer-column h4 {
+      color: #ffd700;
+      border-bottom: 2px solid #ffd700;
+      padding-bottom: 5px;
+      margin-bottom: 10px;
+    }
+    .footer-column ul {
+      list-style: none;
+      padding: 0;
+    }
+    .footer-column ul li {
+      margin-bottom: 5px;
+      color: #fff;
+    }
+    .footer-column ul li a {
+      color: #fff;
+      text-decoration: none;
+    }
+    .footer-column ul li a:hover {
+      color: #ffd700;
+    }
+    /* Register Highlight */
+    .reg-cta { text-align:center; margin: 16px 0; display:flex; justify-content:center; align-items:center; gap:10px; }
+    .reg-highlight .arrow { font-size: 28px; color: #0a4c8a; display:inline-block; animation: nudge 1s ease-in-out infinite; }
+    @keyframes nudge {
+      0% { transform: translateX(0); opacity: 0.9; }
+      50% { transform: translateX(8px); opacity: 1; }
+      100% { transform: translateX(0); opacity: 0.9; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="kmslogo.jpg" alt="Karate & Martial Arts Club Logo">
+    <h1>Karate and Martial arts club</h1>
+    <h1>Office Bearers – 2025</h1>
+    <p>Meet the dedicated team leading our organization forward</p>
+  </header>
+
+  <div class="reg-cta reg-highlight">
+    <span class="arrow" aria-hidden="true">👉</span>
+    <button id="openRegBtn" style="background:#0a4c8a;color:#fff;border:none;padding:10px 16px;border-radius:8px;cursor:pointer;">Register</button>
+  </div>
+
+  <section id="join-us" style="padding: 40px 20px; text-align: center; display:none;">
+    <h2>Join Karate & Martial Arts Club</h2>
+    <p>Register to become a member of the club.</p>
+    <form id="clubRegistrationForm" style="max-width: 540px; margin: 0 auto; text-align: left;">
+      <input type="hidden" id="reg_club" value="kmc">
+      <div style="margin-bottom: 12px;">
+        <label for="reg_name">Name *</label>
+        <input type="text" id="reg_name" required style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px;">
+      </div>
+      <div style="margin-bottom: 12px;">
+        <label for="reg_email">Email</label>
+        <input type="email" id="reg_email" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px;">
+      </div>
+      <div style="margin-bottom: 12px;">
+        <label for="reg_department">Department *</label>
+        <select id="reg_department" required style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px;">
+          <option value="">-- Select Department --</option>
+          <option value="CSE">CSE</option>
+          <option value="IT">IT</option>
+          <option value="ECE">ECE</option>
+          <option value="EEE">EEE</option>
+          <option value="MECH">MECH</option>
+          <option value="CIVIL">CIVIL</option>
+        </select>
+      </div>
+      <div style="margin-bottom: 12px;">
+        <label for="reg_year">Year *</label>
+        <select id="reg_year" required style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px;">
+          <option value="">-- Select Year --</option>
+          <option value="I">I</option>
+          <option value="II">II</option>
+          <option value="III">III</option>
+          <option value="IV">IV</option>
+        </select>
+      </div>
+      <div style="margin-bottom: 12px;">
+        <label for="reg_role">Applying For</label>
+        <select id="reg_role" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px;">
+          <option value="Member">Member</option>
+          <option value="Executive">Executive</option>
+          <option value="Secretary">Secretary</option>
+          <option value="Joint Secretary">Joint Secretary</option>
+          <option value="Treasurer">Treasurer</option>
+        </select>
+      </div>
+      <div style="margin-bottom: 16px;">
+        <label for="reg_phone">Phone</label>
+        <input type="tel" id="reg_phone" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px;">
+      </div>
+      <button type="submit" style="background:#0a4c8a;color:#fff;border:none;padding:10px 16px;border-radius:8px;cursor:pointer;">Submit Registration</button>
+      <div id="reg_success" style="display:none;color:#00ff88;margin-top:10px;">Thanks! Your registration has been submitted.</div>
+    </form>
+  </section>
+
+  <div class="categories">
+    <button onclick="showBearers('Core Committee')">Core Committee</button>
+    <button onclick="showBearers('Event Management Team')">Event Management Team</button>
+    <button onclick="showBearers('Media Team')">Media Team</button>
+    <button onclick="showBearers('Technical Team')">Technical Team</button>
+    <button onclick="showBearers('Executive Team')">Executive Team</button>
+    <button onclick="showBearers('Documentation Team')">Documentation Team</button>
+  </div>
+
+  <div class="bearers-grid" id="bearersGrid">
+    <!-- Core Committee -->
+    <div class="bearer-card" data-role="Core Committee">
+      <h3>Amarsanthosh A</h3>
+      <p>Chairperson - Final Year - EEE</p>
+    </div>
+    <div class="bearer-card" data-role="Core Committee">
+      <h3>Nibha Shamyuktha T</h3>
+      <p>Vice-Chairperson - Final Year - MTS</p>
+    </div>
+    <div class="bearer-card" data-role="Core Committee">
+      <h3>Karthigadevi K</h3>
+      <p>Secretary - Final Year - FT</p>
+    </div>
+    <div class="bearer-card" data-role="Core Committee">
+      <h3>Chandru K</h3>
+      <p>Joint Secretary - Third Year - CSE</p>
+    </div>
+    <div class="bearer-card" data-role="Core Committee">
+      <h3>Bhavatarini M</h3>
+      <p>Joint Secretary - Third Year - EEE</p>
+    </div>
+    <div class="bearer-card" data-role="Core Committee">
+      <h3>Aakash T</h3>
+      <p>Treasurer - Final Year - CSD</p>
+    </div>
+    <div class="bearer-card" data-role="Core Committee">
+      <h3>Sarankumar T</h3>
+      <p>Treasurer - Final Year - AIML</p>
+    </div>
+    <div class="bearer-card" data-role="Core Committee">
+      <h3>Sainath S</h3>
+      <p>Joint Treasurer - Third Year - MTS</p>
+    </div>
+    <div class="bearer-card" data-role="Core Committee">
+      <h3>Navin Nagendran</h3>
+      <p>Additional Secretary - Second Year - AIDS</p>
+    </div>
+    <div class="bearer-card" data-role="Core Committee">
+      <h3>Naveena M</h3>
+      <p>Additional Treasurer - Second Year - AIML</p>
+    </div>
+
+    <!-- Event Management Team -->
+    <div class="bearer-card" data-role="Event Management Team">
+      <h3>Panchanatheaswarakumaran S</h3>
+      <p>Event Management Lead - Final Year - ECE</p>
+    </div>
+    <div class="bearer-card" data-role="Event Management Team">
+      <h3>Selvaganesh V</h3>
+      <p>Event Management Associate Lead - Third Year - MTS</p>
+    </div>
+    <div class="bearer-card" data-role="Event Management Team">
+      <h3>Prajit K</h3>
+      <p>Event Management Member - Third Year - AIML</p>
+    </div>
+    <div class="bearer-card" data-role="Event Management Team">
+      <h3>Janishaa V</h3>
+      <p>Event Management Member - Third Year - IT</p>
+    </div>
+    <div class="bearer-card" data-role="Event Management Team">
+      <h3>Thrishna M P</h3>
+      <p>Event Management Member - Third Year - MTS</p>
+    </div>
+    <div class="bearer-card" data-role="Event Management Team">
+      <h3>Kavinaya J</h3>
+      <p>Event Management Member - Second Year - ECE</p>
+    </div>
+    <div class="bearer-card" data-role="Event Management Team">
+      <h3>Navaneethan R S</h3>
+      <p>Event Management Member - Second Year - IT</p>
+    </div>
+    <div class="bearer-card" data-role="Event Management Team">
+      <h3>Sabarinathan T</h3>
+      <p>Event Management Member - Second Year - CSE</p>
+    </div>
+    <div class="bearer-card" data-role="Event Management Team">
+      <h3>Bavadharshana S Y</h3>
+      <p>Event Management Member - Third Year - AIDS</p>
+    </div>
+    <div class="bearer-card" data-role="Event Management Team">
+      <h3>Thiyanesh S</h3>
+      <p>Event Management Member - Second Year - IT</p>
+    </div>
+    <div class="bearer-card" data-role="Event Management Team">
+      <h3>Dharshan R</h3>
+      <p>Event Management Member - Second Year - CHEM</p>
+    </div>
+    <div class="bearer-card" data-role="Event Management Team">
+      <h3>Shahnin Rasihaan A</h3>
+      <p>Event Management Member - Second Year - IT</p>
+    </div>
+    <div class="bearer-card" data-role="Event Management Team">
+      <h3>Kothai Sri S</h3>
+      <p>Event Management Member - Third Year - EEE</p>
+    </div>
+    <div class="bearer-card" data-role="Event Management Team">
+      <h3>Hirubha M</h3>
+      <p>Event Management Member - Third Year - EEE</p>
+    </div>
+    <div class="bearer-card" data-role="Event Management Team">
+      <h3>Harish K</h3>
+      <p>Event Management Member - Second Year - CSD</p>
+    </div>
+    <div class="bearer-card" data-role="Event Management Team">
+      <h3>Dharshan R</h3>
+      <p>Event Management Member - Second Year - CHEM</p>
+    </div>
+    <div class="bearer-card" data-role="Event Management Team">
+      <h3>Dharshini K</h3>
+      <p>Event Management Member - Third Year - CSE</p>
+    </div>
+    <div class="bearer-card" data-role="Event Management Team">
+      <h3>Kousikaa Shree S</h3>
+      <p>Event Management Member - Third Year - IT</p>
+    </div>
+    <div class="bearer-card" data-role="Event Management Team">
+      <h3>Gousik M</h3>
+      <p>Event Management Member - Third Year - MTS</p>
+    </div>
+
+    <!-- Media Team -->
+    <div class="bearer-card" data-role="Media Team">
+      <h3>Pavithra R</h3>
+      <p>Media Lead - Final Year - FT</p>
+    </div>
+    <div class="bearer-card" data-role="Media Team">
+      <h3>Madhumitha V</h3>
+      <p>Media Associate Lead - Third Year - EEE</p>
+    </div>
+    <div class="bearer-card" data-role="Media Team">
+      <h3>Powsiya J</h3>
+      <p>Media Member - Third Year - MSC</p>
+    </div>
+    <div class="bearer-card" data-role="Media Team">
+      <h3>Tamilselvan K S</h3>
+      <p>Media Member - Third Year - EEE</p>
+    </div>
+    <div class="bearer-card" data-role="Media Team">
+      <h3>Naveenan</h3>
+      <p>Media Member - Third Year - MTS</p>
+    </div>
+    <div class="bearer-card" data-role="Media Team">
+      <h3>Narmatha K G</h3>
+      <p>Media Member - Third Year - ECE</p>
+    </div>
+    <div class="bearer-card" data-role="Media Team">
+      <h3>Mohitha Shree S</h3>
+      <p>Media Member - Third Year - IT</p>
+    </div>
+    <div class="bearer-card" data-role="Media Team">
+      <h3>Kanimozhi S</h3>
+      <p>Media Member - Third Year - IT</p>
+    </div>
+    <div class="bearer-card" data-role="Media Team">
+      <h3>Ishanthini R</h3>
+      <p>Media Member - Third Year - ECE</p>
+    </div>
+    <div class="bearer-card" data-role="Media Team">
+      <h3>Kavyashree C S</h3>
+      <p>Media Member - Second Year - IT</p>
+    </div>
+    <div class="bearer-card" data-role="Media Team">
+      <h3>Narendranath K</h3>
+      <p>Media Member - Second Year - AIDS</p>
+    </div>
+    <div class="bearer-card" data-role="Media Team">
+      <h3>Kirithik M</h3>
+      <p>Media Member - Second Year - AIDS</p>
+    </div>
+
+    <!-- Technical Team -->
+    <div class="bearer-card" data-role="Technical Team">
+      <h3>Pradakshina S B</h3>
+      <p>Technical Lead - Final Year - AIML</p>
+    </div>
+    <div class="bearer-card" data-role="Technical Team">
+      <h3>Yuvakathir R</h3>
+      <p>Technical Associate Lead - Third Year - MTS</p>
+    </div>
+    <div class="bearer-card" data-role="Technical Team">
+      <h3>Mohanasri C</h3>
+      <p>Technical Member - Third Year - EEE</p>
+    </div>
+    <div class="bearer-card" data-role="Technical Team">
+      <h3>Jayasuriya S</h3>
+      <p>Technical Member - Third Year - AIML</p>
+    </div>
+    <div class="bearer-card" data-role="Technical Team">
+      <h3>Kanimozhi R</h3>
+      <p>Technical Member - Second Year - CSE</p>
+    </div>
+    <div class="bearer-card" data-role="Technical Team">
+      <h3>Navin K</h3>
+      <p>Technical Member - Second Year - IT</p>
+    </div>
+    <div class="bearer-card" data-role="Technical Team">
+      <h3>Siva Ramakrishnan R</h3>
+      <p>Technical Member - Second Year - CSE</p>
+    </div>
+    <div class="bearer-card" data-role="Technical Team">
+      <h3>Madhusri R</h3>
+      <p>Technical Member - Second Year - IT</p>
+    </div>
+    <div class="bearer-card" data-role="Technical Team">
+      <h3>Moulishwaran</h3>
+      <p>Technical Member - Second Year - AIDS</p>
+    </div>
+    <div class="bearer-card" data-role="Technical Team">
+      <h3>Pranesh R</h3>
+      <p>Technical Member - Third Year - IT</p>
+    </div>
+    <div class="bearer-card" data-role="Technical Team">
+      <h3>Miruthula T</h3>
+      <p>Technical Member - Third Year - FT</p>
+    </div>
+    <div class="bearer-card" data-role="Technical Team">
+      <h3>Mounith D</h3>
+      <p>Technical Member - Third Year - IT</p>
+    </div>
+    <div class="bearer-card" data-role="Technical Team">
+      <h3>Dharshini J</h3>
+      <p>Technical Member - Third Year - IT</p>
+    </div>
+    <div class="bearer-card" data-role="Technical Team">
+      <h3>Sriran Kumar M</h3>
+      <p>Technical Member - Third Year - MTS</p>
+    </div>
+    <div class="bearer-card" data-role="Technical Team">
+      <h3>Ridhanya P</h3>
+      <p>Technical Member - Third Year - FT</p>
+    </div>
+    <div class="bearer-card" data-role="Technical Team">
+      <h3>Shree Tharan S</h3>
+      <p>Technical Member - Second Year - AIDS</p>
+    </div>
+    <div class="bearer-card" data-role="Technical Team">
+      <h3>Pradeshwar T</h3>
+      <p>Technical Member - Second Year - AIDS</p>
+    </div>
+    <div class="bearer-card" data-role="Technical Team">
+      <h3>Sanjith M C</h3>
+      <p>Technical Member - Second Year - CSE</p>
+    </div>
+    <div class="bearer-card" data-role="Technical Team">
+      <h3>Nidish Sharan U S</h3>
+      <p>Technical Member - Second Year - AIDS</p>
+    </div>
+
+    <!-- Executive Team -->
+    <div class="bearer-card" data-role="Executive Team">
+      <h3>Immanuvel R</h3>
+      <p>Executive Lead - Final Year - IT</p>
+    </div>
+    <div class="bearer-card" data-role="Executive Team">
+      <h3>Kavyashree N V</h3>
+      <p>Executive Associate Lead - Third Year - ECE</p>
+    </div>
+    <div class="bearer-card" data-role="Executive Team">
+      <h3>Aswathy S</h3>
+      <p>Executive Member - Third Year - AIDS</p>
+    </div>
+    <div class="bearer-card" data-role="Executive Team">
+      <h3>Abhinav Krishna B</h3>
+      <p>Executive Member - Third Year - CSE</p>
+    </div>
+    <div class="bearer-card" data-role="Executive Team">
+      <h3>Bhavatharun S</h3>
+      <p>Executive Member - Third Year - CSD</p>
+    </div>
+    <div class="bearer-card" data-role="Executive Team">
+      <h3>Jayasuriya S</h3>
+      <p>Executive Member - Third Year - AIML</p>
+    </div>
+    <div class="bearer-card" data-role="Executive Team">
+      <h3>Krithika S</h3>
+      <p>Executive Member - Third Year - IT</p>
+    </div>
+    <div class="bearer-card" data-role="Executive Team">
+      <h3>Midhuna R</h3>
+      <p>Executive Member - Third Year - CSE</p>
+    </div>
+    <div class="bearer-card" data-role="Executive Team">
+      <h3>Saranya A</h3>
+      <p>Executive Member - Third Year - EEE</p>
+    </div>
+    <div class="bearer-card" data-role="Executive Team">
+      <h3>Divya Bharathi N</h3>
+      <p>Executive Member - Third Year - CSE</p>
+    </div>
+    <div class="bearer-card" data-role="Executive Team">
+      <h3>Thejashree T</h3>
+      <p>Executive Member - Second Year - ECE</p>
+    </div>
+    <div class="bearer-card" data-role="Executive Team">
+      <h3>Pavithra M</h3>
+      <p>Executive Member - Second Year - IT</p>
+    </div>
+    <div class="bearer-card" data-role="Executive Team">
+      <h3>Nakshathra V</h3>
+      <p>Executive Member - Second Year - IT</p>
+    </div>
+    <div class="bearer-card" data-role="Executive Team">
+      <h3>Tharun Vijay D</h3>
+      <p>Executive Member - Second Year - MSC</p>
+    </div>
+    <div class="bearer-card" data-role="Executive Team">
+      <h3>Gokulraj R</h3>
+      <p>Executive Member - Second Year - MTS</p>
+    </div>
+    <div class="bearer-card" data-role="Executive Team">
+      <h3>Anbumani K</h3>
+      <p>Executive Member - Second Year - MTS</p>
+    </div>
+    <div class="bearer-card" data-role="Executive Team">
+      <h3>Gayathri S</h3>
+      <p>Executive Member - Third Year - EEE</p>
+    </div>
+    <div class="bearer-card" data-role="Executive Team">
+      <h3>Harini S V</h3>
+      <p>Executive Member - Third Year - EEE</p>
+    </div>
+
+    <!-- Documentation Team -->
+    <div class="bearer-card" data-role="Documentation Team">
+      <h3>Lipiga V A</h3>
+      <p>Documentation Lead - Final Year - IT</p>
+    </div>
+    <div class="bearer-card" data-role="Documentation Team">
+      <h3>Naveena S</h3>
+      <p>Documentation Associate Lead - Third Year - IT</p>
+    </div>
+    <div class="bearer-card" data-role="Documentation Team">
+      <h3>Elakiya A</h3>
+      <p>Documentation Member - Third Year - EEE</p>
+    </div>
+    <div class="bearer-card" data-role="Documentation Team">
+      <h3>Uma Devi M</h3>
+      <p>Documentation Member - Third Year - AIML</p>
+    </div>
+    <div class="bearer-card" data-role="Documentation Team">
+      <h3>Suruthi E</h3>
+      <p>Documentation Member - Third Year - AIML</p>
+    </div>
+    <div class="bearer-card" data-role="Documentation Team">
+      <h3>Dhakshanaesh R</h3>
+      <p>Documentation Member - Third Year - CSE</p>
+    </div>
+    <div class="bearer-card" data-role="Documentation Team">
+      <h3>Raghuram</h3>
+      <p>Documentation Member - Third Year - MTS</p>
+    </div>
+    <div class="bearer-card" data-role="Documentation Team">
+      <h3>Nivetha S</h3>
+      <p>Documentation Member - Third Year - CSE</p>
+    </div>
+    <div class="bearer-card" data-role="Documentation Team">
+      <h3>Pooviga N</h3>
+      <p>Documentation Member - Third Year - ECE</p>
+    </div>
+    <div class="bearer-card" data-role="Documentation Team">
+      <h3>Logamalini M</h3>
+      <p>Documentation Member - Third Year - EEE</p>
+    </div>
+    <div class="bearer-card" data-role="Documentation Team">
+      <h3>Mounith D</h3>
+      <p>Documentation Member - Third Year - IT</p>
+    </div>
+    <div class="bearer-card" data-role="Documentation Team">
+      <h3>Ganga P</h3>
+      <p>Documentation Member - Third Year - EEE</p>
+    </div>
+    <div class="bearer-card" data-role="Documentation Team">
+      <h3>Varshan V K A</h3>
+      <p>Documentation Member - Second Year - MSC</p>
+    </div>
+    <div class="bearer-card" data-role="Documentation Team">
+      <h3>Shanjay Mohanraj</h3>
+      <p>Documentation Member - Second Year - CSE</p>
+    </div>
+    <div class="bearer-card" data-role="Documentation Team">
+      <h3>Dhanusri E</h3>
+      <p>Documentation Member - Second Year - IT</p>
+    </div>
+    <div class="bearer-card" data-role="Documentation Team">
+      <h3>Santhosh V</h3>
+      <p>Documentation Member - Second Year - MTS</p>
+    </div>
+    <div class="bearer-card" data-role="Documentation Team">
+      <h3>Mohamed Yunus A</h3>
+      <p>Documentation Member - Third Year - IT</p>
+    </div>
+  </div>
+
+  <button class="back-button" onclick="goBack()">Back to All Bearers</button>
+
+  <footer>
+    <div class="footer-container">
+      <div class="footer-column">
+        <h4>Quick Links</h4>
+        <ul>
+          <li>NIRF</li>
+          <li>ARIIA Reports</li>
+          <li>Mandatory Disclosure</li>
+          <li>Organization Structure</li>
+          <li>Strategic Plan</li>
+          <li>Patents</li>
+          <li>Student Centric Activities</li>
+          <li>Kongu CRS</li>
+          <li>KEC Web Album</li>
+          <li>Code of Conduct Handbook</li>
+          <li>Service Rules & HR Policy</li>
+          <li>Supporting Staff</li>
+          <li>Student Details</li>
+          <li>Audit Report</li>
+          <li>Undertaking</li>
+          <li>Professional Societies</li>
+          <li>Best Practices</li>
+        </ul>
+      </div>
+      <div class="footer-column">
+        <h4>Students Corner</h4>
+        <ul>
+          <li>Help Desk</li>
+          <li>Help Desk Committee</li>
+          <li>Vidya Lakshmi Portal for Students</li>
+          <li>PM-USP Scholarship Scheme for J&K and Ladakh Students</li>
+          <li>Antiragging Cell</li>
+          <li>Antiragging Squad</li>
+          <li>Code of Conduct and Ethics Committee</li>
+          <li>Finance Committee</li>
+          <li>Grievance Redressal Committee</li>
+          <li>Grievance Redressal and Empowerment Committee for SC/ST Students</li>
+          <li>Internal Complaint Committee / Anti-Sexual Harassment Cell</li>
+          <li>IQAC Accreditation and Academic Audit Committee</li>
+          <li>Institute Industry Cell</li>
+          <li>Research & IPR Committee</li>
+          <li>Institution Policy Document & Green, Energy and Environment Audit Committee</li>
+          <li>Media Cell</li>
+          <li>Institutions Innovation Council (IIC) @ KEC</li>
+        </ul>
+      </div>
+      <div class="footer-column">
+        <h4>Quick Glance</h4>
+        <ul>
+          <li>NAAC</li>
+          <li>IQAC</li>
+          <li>RTI</li>
+          <li>Self Declaration</li>
+          <li>Certificate Genuineness Verification</li>
+          <li>Full Time PhD</li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <script src="registration .js"></script>
+  <script>
+    initRegistrationForm('kmc');
+  </script>
+  <script>
+    (function(){
+      const btn = document.getElementById('openRegBtn');
+      const sec = document.getElementById('join-us');
+      if(btn && sec){
+        btn.addEventListener('click', ()=>{
+          sec.style.display = 'block';
+          sec.scrollIntoView({behavior:'smooth', block:'start'});
+          const arrow = document.querySelector('.reg-cta .arrow');
+          if (arrow) arrow.style.display = 'none';
+        });
+      }
+    })();
+  </script>
+
+  <script>
+    function showBearers(role) {
+      const bearersGrid = document.getElementById('bearersGrid');
+      const backButton = document.querySelector('.back-button');
+
+      const cards = bearersGrid.getElementsByClassName('bearer-card');
+      for (let card of cards) {
+        if (role === 'All' || card.getAttribute('data-role') === role) {
+          card.style.display = 'block';
+        } else {
+          card.style.display = 'none';
+        }
+      }
+
+      if (role !== 'All') {
+        backButton.style.display = 'block';
+      }
+    }
+
+    function goBack() {
+      const bearersGrid = document.getElementById('bearersGrid');
+      const backButton = document.querySelector('.back-button');
+
+      const cards = bearersGrid.getElementsByClassName('bearer-card');
+      for (let card of cards) {
+        card.style.display = 'block';
+      }
+
+      backButton.style.display = 'none';
+    }
+
+    // Show all bearers on page load
+    window.onload = function() {
+      showBearers('All');
+    };
+  </script>
+</body>
+</html>

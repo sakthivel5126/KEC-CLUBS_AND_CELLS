@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Lancers Club - KEC</title>
+  
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  
+  <style>
+    .club-banner {
+      background: linear-gradient(135deg, #2c3e50, #3498db);
+      color: white;
+      padding: 4rem 0;
+      margin-bottom: 2rem;
+    }
+    .club-logo-large {
+      width: 200px;
+      height: 200px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 6px solid white;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+      margin: 0 auto 1.5rem;
+      display: block;
+    }
+    .section-title {
+      position: relative;
+      margin-bottom: 2.5rem;
+      text-align: center;
+    }
+    .section-title:after {
+      content: '';
+      display: block;
+      width: 80px;
+      height: 4px;
+      background: #3498db;
+      margin: 15px auto 0;
+    }
+    .feature-card {
+      transition: transform 0.3s, box-shadow 0.3s;
+      margin-bottom: 1.5rem;
+      height: 100%;
+    }
+    .feature-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+    .social-icon {
+      font-size: 1.5rem;
+      color: #2c3e50;
+      margin: 0 10px;
+      transition: color 0.3s;
+    }
+    .social-icon:hover {
+      color: #3498db;
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">
+        <img src="college-logo.jpg" alt="College Logo" width="40" height="40" class="me-2 rounded-circle" />
+        KEC Free Lancers Club
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item">
+            <a class="nav-link" href="#about">About</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#benefits">Benefits</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#contact">Contact</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header class="club-banner text-center">
+    <div class="container">
+      <img src="freelanceimage.jpeg" alt="Free Lancers Club Logo" class="club-logo-large" style="width: 200px; height: 200px; object-fit: contain; background: white; padding: 10px; border-radius: 50%;">
+      <h1 class="display-4 fw-bold mb-3">Free Lancers Club</h1>
+      <p class="lead mb-4">Empowering Students with Freelance Opportunities & Professional Growth</p>
+    </div>
+  </header>
+
+  <!-- About Section -->
+  <section id="about" class="py-5 bg-light">
+    <div class="container">
+      <h2 class="section-title">About Free Lancers Club</h2>
+      <div class="row align-items-center">
+        <div class="col-lg-6">
+          <h3 class="mb-4">Welcome to the Future of Work</h3>
+          <p class="lead">The Free Lancers Club at Kongu Engineering College is a dynamic community designed to bridge the gap between academic learning and professional freelancing.</p>
+          <p>We provide students with the tools, resources, and network needed to kickstart their freelance careers while still in college. Our mission is to foster entrepreneurship, develop marketable skills, and create opportunities for students to earn while they learn.</p>
+          <p>Whether you're a coder, designer, writer, marketer, or have any marketable skill, our club will help you turn your passion into a profession.</p>
+        </div>
+        <div class="col-lg-6">
+          <img src="https://images.unsplash.com/photo-1522071820081-009c5fdc0a42?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Freelance Team" class="img-fluid rounded shadow">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Benefits Section -->
+  <section id="benefits" class="py-5">
+    <div class="container">
+      <h2 class="section-title">Why Join Us?</h2>
+      <div class="row g-4">
+        <div class="col-md-4">
+          <div class="card feature-card h-100 border-0 shadow-sm">
+            <div class="card-body text-center p-4">
+              <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 70px; height: 70px;">
+                <i class="fas fa-graduation-cap fa-2x text-primary"></i>
+              </div>
+              <h4>Skill Development</h4>
+              <p>Enhance your professional skills through workshops, webinars, and hands-on projects led by industry experts.</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card feature-card h-100 border-0 shadow-sm">
+            <div class="card-body text-center p-4">
+              <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 70px; height: 70px;">
+                <i class="fas fa-briefcase fa-2x text-primary"></i>
+              </div>
+              <h4>Freelance Opportunities</h4>
+              <p>Get access to exclusive freelance projects and job opportunities from our network of industry partners.</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card feature-card h-100 border-0 shadow-sm">
+            <div class="card-body text-center p-4">
+              <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 70px; height: 70px;">
+                <i class="fas fa-users fa-2x text-primary"></i>
+              </div>
+              <h4>Networking</h4>
+              <p>Connect with like-minded individuals, mentors, and industry professionals to expand your professional network.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact Section -->
+  <footer id="contact" class="bg-dark text-white py-5">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-4 mb-4">
+          <h5>Free Lancers Club</h5>
+          <p>Kongu Engineering College<br>Perundurai, Erode - 638 060<br>Tamil Nadu, India</p>
+        </div>
+        <div class="col-lg-4 mb-4">
+          <h5>Quick Links</h5>
+          <ul class="list-unstyled">
+            <li><a href="#about" class="text-white-50 text-decoration-none">About Us</a></li>
+            <li><a href="#benefits" class="text-white-50 text-decoration-none">Benefits</a></li>
+            <li><a href="#events" class="text-white-50 text-decoration-none">Events</a></li>
+            <li><a href="#contact" class="text-white-50 text-decoration-none">Contact</a></li>
+          </ul>
+        </div>
+        <div class="col-lg-4">
+          <h5>Connect With Us</h5>
+          <div class="mb-3">
+            <a href="#" class="text-white me-2"><i class="fab fa-facebook-f"></i></a>
+            <a href="#" class="text-white me-2"><i class="fab fa-twitter"></i></a>
+            <a href="#" class="text-white me-2"><i class="fab fa-instagram"></i></a>
+            <a href="#" class="text-white me-2"><i class="fab fa-linkedin-in"></i></a>
+            <a href="#" class="text-white"><i class="fab fa-github"></i></a>
+          </div>
+          <p class="mb-0">Email: freelancers@kec.ac.in</p>
+        </div>
+      </div>
+      <hr class="my-4 bg-secondary">
+      <div class="text-center">
+        <p class="mb-0">&copy; 2025 Free Lancers Club, KEC. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+</body>
+</html>

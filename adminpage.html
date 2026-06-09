@@ -1,0 +1,3868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KEC Clubs - Admin Panel</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        /* Your existing CSS styles remain exactly the same */
+        @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Boldonse&family=Cinzel+Decorative:wght@400;700;900&family=Foldit:wght@100..900&family=Lexend+Giga:wght@100..900&family=Oswald:wght@200..700&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Rubik+Glitch+Pop&display=swap');
+        
+        :root {
+            --primary-color: #0d6efd;
+            --secondary-color: #6c757d;
+            --success-color: #198754;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --info-color: #0dcaf0;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        .admin-header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .admin-container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+        }
+        
+        .admin-sidebar {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            height: fit-content;
+        }
+        
+        .admin-content {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 25px;
+        }
+        
+        .club-card {
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+        
+        .club-card:hover {
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .club-card-header {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-bottom: 1px solid #e0e0e0;
+            border-radius: 8px 8px 0 0;
+            font-weight: 600;
+        }
+        
+        .club-card-body {
+            padding: 20px;
+        }
+        
+        .nav-pills .nav-link.active {
+            background-color: var(--primary-color);
+        }
+        
+        .form-section {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eaeaea;
+        }
+        
+        .form-section:last-child {
+            border-bottom: none;
+        }
+        
+        .btn-classy-border {
+            background-color: transparent;
+            color: #212529;
+            border: 2px solid #212529;
+            padding: 10px 25px;
+            font-weight: 500;
+            font-size: 1rem;
+            border-radius: 4px;
+            transition: all 0.3s ease-in-out;
+        }
+        
+        .btn-classy-border:hover {
+            background-color: #212529;
+            color: rgb(255, 255, 255);
+            border-color: #212529;
+        }
+        
+        .user-info {
+            background-color: #e9f7fe;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stats-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .stats-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .stats-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .table-responsive {
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+        
+        .action-btn {
+            margin-right: 5px;
+            padding: 5px 10px;
+            font-size: 0.85rem;
+        }
+        
+        /* Member Photo Styles */
+        .member-photo-container {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .member-photo {
+            width: 150px;
+            height: 150px;
+            object-fit: cover;
+            border: 3px solid #e0e0e0;
+            transition: all 0.3s ease;
+        }
+        
+        .member-photo:hover {
+            border-color: var(--primary-color);
+        }
+        
+        .member-photo-small {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border: 2px solid #e0e0e0;
+        }
+        
+        .member-photo-small-container {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .change-photo-btn-small {
+            position: absolute;
+            bottom: -5px;
+            right: -5px;
+            width: 24px;
+            height: 24px;
+            padding: 0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+        }
+        
+        .member-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .member-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .member-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), #4a6cf7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.1rem;
+            font-weight: 600;
+            color: #fff;
+            margin: 0 auto;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* Event Photo Styles */
+        .event-photo-container {
+            position: relative;
+            overflow: hidden;
+            border-radius: 8px;
+        }
+        
+        .event-photo-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .event-photo-container:hover .event-photo-overlay {
+            opacity: 1;
+        }
+        
+        .coordinator-photo-preview img {
+            object-fit: cover;
+        }
+        
+        /* Gallery responsive styles */
+        #galleryFilterGroup {
+            flex-wrap: wrap;
+        }
+        
+        #galleryFilterGroup .btn {
+            min-height: 44px; /* Touch-friendly size */
+        }
+        
+        #uploadGalleryBtn {
+            min-height: 44px; /* Touch-friendly size */
+        }
+        
+        [data-action="edit-gallery"],
+        [data-action="delete-gallery"] {
+            min-height: 38px; /* Touch-friendly size for mobile */
+            min-width: 80px;
+        }
+        
+        /* Form validation styles */
+        .form-control.is-invalid,
+        .form-select.is-invalid {
+            border-color: #dc3545;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23dc3545'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath d='m5.8 3.6 .4.4.4-.4m0 4.8-.4-.4-.4.4'/%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right calc(0.375em + 0.1875rem) center;
+            background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
+            padding-right: calc(1.5em + 0.75rem);
+        }
+        
+        .form-control.is-invalid:focus,
+        .form-select.is-invalid:focus {
+            border-color: #dc3545;
+            box-shadow: 0 0 0 0.25rem rgba(220, 53, 69, 0.25);
+        }
+        
+        .form-control.is-valid,
+        .form-select.is-valid {
+            border-color: #198754;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3e%3cpath fill='%23198754' d='m2.3 6.73.98-.98-.98-.98-.98.98.98.98zm3.4-3.4.98-.98-.98-.98-.98.98.98.98z'/%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right calc(0.375em + 0.1875rem) center;
+            background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
+            padding-right: calc(1.5em + 0.75rem);
+        }
+        
+        .form-control.is-valid:focus,
+        .form-select.is-valid:focus {
+            border-color: #198754;
+            box-shadow: 0 0 0 0.25rem rgba(25, 135, 84, 0.25);
+        }
+        
+        .invalid-feedback {
+            display: block;
+            width: 100%;
+            margin-top: 0.25rem;
+            font-size: 0.875em;
+            color: #dc3545;
+        }
+        
+        .form-control.is-invalid ~ .invalid-feedback,
+        .form-select.is-invalid ~ .invalid-feedback {
+            display: block;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .admin-container {
+                padding: 10px;
+            }
+            
+            .admin-sidebar {
+                margin-bottom: 20px;
+            }
+            
+            .stats-card {
+                margin-bottom: 15px;
+            }
+            
+            .member-photo {
+                width: 120px;
+                height: 120px;
+            }
+
+            .member-avatar {
+                width: 100px;
+                height: 100px;
+                font-size: 1.7rem;
+            }
+
+            .event-photo {
+                height: 150px !important;
+            }
+            
+            .club-card-header {
+                flex-direction: column;
+                align-items: flex-start !important;
+                gap: 10px;
+            }
+            
+            /* Gallery responsive on tablets */
+            #galleryFilterGroup {
+                width: 100%;
+            }
+            
+            #galleryFilterGroup .btn {
+                flex: 1;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .member-photo {
+                width: 100px;
+                height: 100px;
+            }
+            
+            .coordinator-photo-preview {
+                width: 80px !important;
+                height: 80px !important;
+            }
+            
+            /* Gallery responsive on mobile */
+            #galleryFilterGroup {
+                width: 100%;
+                display: flex;
+                flex-direction: row;
+            }
+            
+            #galleryFilterGroup .btn {
+                flex: 1;
+                font-size: 0.875rem;
+                padding: 8px 12px;
+            }
+            
+            [data-action="edit-gallery"],
+            [data-action="delete-gallery"] {
+                font-size: 0.875rem;
+                padding: 8px 12px;
+            }
+            
+            #uploadGalleryBtn {
+                font-size: 1rem;
+                padding: 10px 20px;
+            }
+
+            .member-avatar {
+                width: 88px;
+                height: 88px;
+                font-size: 1.5rem;
+            }
+        }
+
+        /* Announcements: constrain content within card */
+        .announcement-content {
+            overflow-wrap: anywhere;
+            word-wrap: break-word;
+            white-space: pre-wrap;
+            max-height: 8rem; /* visible area */
+            overflow-y: auto; /* scroll if too long */
+            padding-right: 4px; /* avoid scrollbar overlay */
+        }
+        .club-card { overflow: hidden; }
+
+        /* Dynamic registration form builder */
+        .form-field-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.35rem 0.65rem;
+            border: 1px dashed rgba(13, 110, 253, 0.45);
+            border-radius: 999px;
+            background-color: rgba(13, 110, 253, 0.08);
+            font-size: 0.85rem;
+            color: var(--dark-color);
+        }
+
+        .form-field-chip .field-type {
+            font-size: 0.72rem;
+            letter-spacing: 0.02em;
+            color: var(--secondary-color);
+        }
+
+        .form-builder-empty {
+            font-size: 0.85rem;
+            color: var(--secondary-color);
+        }
+
+        #formBuilderFieldsList .list-group-item {
+            border-radius: 10px;
+            border: 1px solid #e3e6ef;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+        }
+
+        #formBuilderFieldsList .list-group-item + .list-group-item {
+            margin-top: 0.75rem;
+        }
+
+        .form-builder-field-header i {
+            font-size: 1.05rem;
+            color: var(--primary-color);
+        }
+
+        .form-builder-badge {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .form-builder-options-hint {
+            font-size: 0.78rem;
+            color: var(--secondary-color);
+        }
+        
+        /* Club selector highlight */
+        .club-selector-active {
+            border: 2px solid var(--primary-color) !important;
+            box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+        }
+
+        /* Publish toggle styles */
+        .publish-toggle {
+            cursor: pointer;
+        }
+        .publish-toggle .bi-eye {
+            color: var(--success-color);
+        }
+        .publish-toggle .bi-eye-slash {
+            color: var(--secondary-color);
+        }
+    </style>
+</head>
+<body>
+    <!-- Admin Header -->
+    <header class="admin-header">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center">
+                    <img src="college-logo.jpg" alt="College Logo" width="40" height="40" class="me-2 rounded-circle" />
+                    <h3 class="mb-0">KEC Clubs - Admin Panel</h3>
+                </div>
+                <div class="d-flex align-items-center">
+                    <!-- CLUB SELECTOR ADDED HERE -->
+                    <div class="me-3" id="clubSelectorContainer" style="display: none;">
+                        <select class="form-select form-select-sm club-selector-active" id="clubSelector" style="min-width: 180px;">
+                            <option value="csi">CSI Club</option>
+                            <option value="rotaract">Rotaract Club</option>
+                            <option value="cultural">Cultural Club</option>
+                            <option value="eec">EEC Club</option>
+                            <option value="sdc">SDC Club</option>
+                            <option value="pasumaivanam">Pasumaivanam Club</option>
+                            <option value="kmc">KMC Club</option>
+                            <option value="iste">ISTE Club</option>
+                            <option value="cug">CUG Club</option>
+                            <option value="csea">CSEA Club</option>
+                            <option value="photography">Photography Club</option>
+                        </select>
+                    </div>
+                    <span class="me-3">Welcome, Admin User</span>
+                    <div class="dropdown">
+                        <button class="btn btn-light dropdown-toggle" type="button" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-person-circle"></i>
+                        </button>
+                        <ul class="dropdown-menu" aria-labelledby="userDropdown">
+                            <li><a class="dropdown-item" href="#">Profile</a></li>
+                            <li><a class="dropdown-item" href="#">Settings</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="index.html" id="logoutLink">Logout</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Super Admin Dashboard -->
+    <section id="superAdminDashboard" class="admin-container d-none">
+        <div class="row g-3 mb-4">
+            <div class="col-12">
+                <div class="alert alert-info mb-0">
+                    <strong>Super Admin Control Center:</strong> View every club at a glance and jump into an individual club dashboard when needed.
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="stats-card">
+                    <div class="stats-number" id="totalClubsCount">0</div>
+                    <div class="stats-label">Active Clubs</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="stats-card">
+                    <div class="stats-number" id="totalMembersAcrossClubs">0</div>
+                    <div class="stats-label">Total Members</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="stats-card">
+                    <div class="stats-number" id="upcomingEventsAcrossClubs">0</div>
+                    <div class="stats-label">Upcoming Events</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="stats-card">
+                    <div class="stats-number" id="pendingApprovalsAcrossClubs">0</div>
+                    <div class="stats-label">Pending Approvals</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-lg-6">
+                <div class="club-card h-100">
+                    <div class="club-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <h4 class="mb-0">Members by Club</h4>
+                    </div>
+                    <div class="club-card-body">
+                        <canvas id="clubsMembersPie" height="220"></canvas>
+                        <small class="text-muted d-block mt-2">Distribution of members across all clubs.</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="club-card h-100">
+                    <div class="club-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <h4 class="mb-0">Communicate with Coordinators</h4>
+                    </div>
+                    <div class="club-card-body">
+                        <form id="superAdminMessageForm" class="row g-2">
+                            <div class="col-12">
+                                <label for="superAdminMessageClub" class="form-label">Select Club</label>
+                                <select id="superAdminMessageClub" class="form-select" required>
+                                    <option value="">-- Choose Club --</option>
+                                    <option value="csi">CSI Club</option>
+                                    <option value="rotaract">Rotaract Club</option>
+                                    <option value="cultural">Cultural Club</option>
+                                    <option value="eec">EEC Club</option>
+                                    <option value="sdc">SDC Club</option>
+                                    <option value="pasumaivanam">Pasumaivanam Club</option>
+                                    <option value="kmc">KMC Club</option>
+                                    <option value="iste">ISTE Club</option>
+                                    <option value="cug">CUG Club</option>
+                                    <option value="csea">CSEA Club</option>
+                                    <option value="photography">Photography Club</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label for="superAdminMessageSubject" class="form-label">Subject</label>
+                                <input type="text" id="superAdminMessageSubject" class="form-control" required>
+                            </div>
+                            <div class="col-12">
+                                <label for="superAdminMessageBody" class="form-label">Message</label>
+                                <textarea id="superAdminMessageBody" rows="3" class="form-control" required></textarea>
+                            </div>
+                            <div class="col-12 d-flex flex-wrap gap-2 align-items-center">
+                                <button type="submit" class="btn btn-primary btn-sm">Send to Dashboard</button>
+                                <a id="superAdminMailLink" href="#" target="_blank" class="btn btn-outline-secondary btn-sm">Open Email Draft</a>
+                            </div>
+                            <div class="col-12">
+                                <small id="superAdminMessageStatus" class="text-muted"></small>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-lg-6">
+                <div class="club-card h-100">
+                    <div class="club-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <h4 class="mb-0">Admin Accounts</h4>
+                        <span class="badge bg-primary" id="adminUsersCountBadge">0 admins</span>
+                    </div>
+                    <div class="club-card-body">
+                        <div id="adminUsersAlert" class="alert d-none" role="alert"></div>
+                        <form id="createAdminForm" class="row g-3 mb-4">
+                            <div class="col-md-4">
+                                <label for="newAdminEmail" class="form-label">Email</label>
+                                <input type="email" class="form-control" id="newAdminEmail" placeholder="coordinator@kec.edu" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="newAdminName" class="form-label">Full name</label>
+                                <input type="text" class="form-control" id="newAdminName" placeholder="Coordinator Name" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="newAdminPassword" class="form-label">Temporary password</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="newAdminPassword" minlength="6" placeholder="Min 6 characters" required>
+                                    <button type="button" class="btn btn-outline-secondary" id="generateAdminPasswordBtn"><i class="bi bi-magic"></i></button>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="newAdminRole" class="form-label">Role</label>
+                                <select id="newAdminRole" class="form-select" required>
+                                    <option value="sub_admin" selected>Club Coordinator</option>
+                                    <option value="super_admin">Super Admin</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="newAdminClub" class="form-label">Club</label>
+                                <select id="newAdminClub" class="form-select" required>
+                                    <option value="">-- Select club --</option>
+                                    <option value="CSI Club">CSI Club</option>
+                                    <option value="Rotaract Club">Rotaract Club</option>
+                                    <option value="Cultural Club">Cultural Club</option>
+                                    <option value="EEC Club">EEC Club</option>
+                                    <option value="SDC Club">SDC Club</option>
+                                    <option value="Pasumaivanam Club">Pasumaivanam Club</option>
+                                    <option value="KMC Club">KMC Club</option>
+                                    <option value="ISTE Club">ISTE Club</option>
+                                    <option value="CUG Club">CUG Club</option>
+                                    <option value="CSEA Club">CSEA Club</option>
+                                    <option value="Photography Club">Photography Club</option>
+                                </select>
+                                <div class="form-text" id="adminClubHelp">Required for coordinator accounts.</div>
+                            </div>
+                            <div class="col-md-4 align-self-end">
+                                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-person-plus me-1"></i>Create Admin</button>
+                            </div>
+                        </form>
+
+                        <div class="table-responsive">
+                            <table class="table table-sm table-striped align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Email</th>
+                                        <th>Name</th>
+                                        <th>Role</th>
+                                        <th>Club</th>
+                                        <th>Created</th>
+                                        <th class="text-end">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminUsersTableBody">
+                                    <tr>
+                                        <td colspan="6" class="text-center text-muted">Loading admin accounts...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="club-card h-100">
+                    <div class="club-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <h4 class="mb-0">Clubs Overview</h4>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-sm btn-outline-secondary" id="superAdminRefreshBtn">
+                                <i class="bi bi-arrow-repeat me-1"></i>Refresh Overview
+                            </button>
+                        </div>
+                    </div>
+                    <div class="club-card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Club</th>
+                                        <th scope="col">Active Members</th>
+                                        <th scope="col">Upcoming Events</th>
+                                        <th scope="col">Published?</th>
+                                        <th scope="col">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="superAdminClubsTableBody">
+                                    <!-- Filled via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="text-muted small mb-0">Use "Open Club Dashboard" to jump into the coordinator view for a specific club. The section below will update automatically.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Coordinator Dashboard -->
+    <div class="admin-container" id="coordinatorDashboard">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-lg-3">
+                <div class="admin-sidebar">
+                    <div class="user-info">
+                        <h5 id="currentClubTitle">CSI Club Admin</h5>
+                        <p class="mb-1"><strong>Role:</strong> Club Coordinator</p>
+                        <p class="mb-0"><strong>Last Login:</strong> Today, 10:30 AM</p>
+                    </div>
+                    
+                    <ul class="nav nav-pills flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link active" href="#dashboard" data-bs-toggle="tab">
+                                <i class="bi bi-speedometer2 me-2"></i> Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#club-info" data-bs-toggle="tab">
+                                <i class="bi bi-info-circle me-2"></i> Club Information
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#members" data-bs-toggle="tab">
+                                <i class="bi bi-people me-2"></i> Members
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#events" data-bs-toggle="tab">
+                                <i class="bi bi-calendar-event me-2"></i> Events
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#announcements" data-bs-toggle="tab">
+                                <i class="bi bi-megaphone me-2"></i> Announcements
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#gallery" data-bs-toggle="tab">
+                                <i class="bi bi-images me-2"></i> Gallery
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#settings" data-bs-toggle="tab">
+                                <i class="bi bi-gear me-2"></i> Settings
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="stats-card mt-4">
+                    <div class="stats-number" id="activeMembersCount">24</div>
+                    <div class="stats-label">Active Members</div>
+                </div>
+                
+                <div class="stats-card">
+                    <div class="stats-number" id="upcomingEventsCount">5</div>
+                    <div class="stats-label">Upcoming Events</div>
+                </div>
+
+                <div class="stats-card">
+                    <div class="stats-number" id="publishedContentCount">0</div>
+                    <div class="stats-label">Published Items</div>
+                </div>
+            </div>
+            
+            <!-- Main Content -->
+            <div class="col-lg-9">
+                <div class="admin-content">
+                    <div class="tab-content">
+                        <!-- Dashboard Tab -->
+                        <div class="tab-pane fade show active" id="dashboard">
+                            <h3 class="mb-4">Dashboard</h3>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="club-card">
+                                        <div class="club-card-header">Recent Activity</div>
+                                        <div class="club-card-body">
+                                            <ul class="list-group list-group-flush">
+                                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                    New member registration
+                                                    <span class="badge bg-primary rounded-pill">2</span>
+                                                </li>
+                                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                    Upcoming events
+                                                    <span class="badge bg-success rounded-pill">3</span>
+                                                </li>
+                                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                    Pending approvals
+                                                    <span class="badge bg-warning rounded-pill">1</span>
+                                                </li>
+                                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                    Published items
+                                                    <span class="badge bg-info rounded-pill" id="dashboardPublishedCount">0</span>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="club-card">
+                                        <div class="club-card-header">Quick Actions</div>
+                                        <div class="club-card-body">
+                                            <div class="d-grid gap-2">
+                                                <button class="btn btn-primary" id="quickAddEventBtn">Add New Event</button>
+                                                <button class="btn btn-outline-primary" id="sendAnnouncementBtn">
+                                                    <i class="bi bi-megaphone me-1"></i>Send Announcement
+                                                </button>
+                                                <button class="btn btn-outline-primary" id="updateClubInfoBtn">
+                                                    <i class="bi bi-info-circle me-1"></i>Update Club Info
+                                                </button>
+                                                <button class="btn btn-outline-success" id="viewPublicPageBtn">
+                                                    <i class="bi bi-eye me-1"></i>View Public Page
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="club-card mt-3">
+                                        <div class="club-card-header">Messages from Super Admin</div>
+                                        <div class="club-card-body" id="coordinatorMessagesContainer">
+                                            <p class="text-muted mb-0 small">No messages yet.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="club-card mt-4">
+                                <div class="club-card-header">Recent Members</div>
+                                <div class="club-card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover">
+                                            <thead>
+                                                <tr>
+                                                    <th>Name</th>
+                                                    <th>Department</th>
+                                                    <th>Year</th>
+                                                    <th>Join Date</th>
+                                                    <th>Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="recentMembersTable">
+                                                <!-- Recent members will be loaded here -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Club Information Tab -->
+                        <div class="tab-pane fade" id="club-info">
+                            <h3 class="mb-4">Club Information</h3>
+                            <form id="clubInfoForm">
+                                <div class="form-section">
+                                    <h5>Basic Information</h5>
+                                    <div class="mb-3">
+                                        <label for="clubName" class="form-label">Club Name</label>
+                                        <input type="text" class="form-control" id="clubName" value="CSI Club">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="clubDescription" class="form-label">Club Description</label>
+                                        <textarea class="form-control" id="clubDescription" rows="4">The CSI Club is dedicated to fostering technological innovation and knowledge sharing among students. We organize workshops, hackathons, and tech talks to enhance technical skills.</textarea>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="clubLogo" class="form-label">Club Logo</label>
+                                        <input class="form-control" type="file" id="clubLogo">
+                                    </div>
+                                    <div class="form-check form-switch mb-3">
+                                        <input class="form-check-input" type="checkbox" id="publishClubInfo" checked>
+                                        <label class="form-check-label" for="publishClubInfo">
+                                            <i class="bi bi-eye me-1"></i> Publish on public page
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-section">
+                                    <h5>Contact Information</h5>
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="facultyCoordinator" class="form-label">Faculty Coordinator</label>
+                                            <input type="text" class="form-control" id="facultyCoordinator" value="Dr. S. Kumar">
+                                            <div class="row g-2 mt-2">
+                                                <div class="col-sm-6">
+                                                    <label for="facultyCoordinatorPhone" class="form-label">Contact Number</label>
+                                                    <input type="tel" class="form-control" id="facultyCoordinatorPhone" value="+91 98765 43210" inputmode="tel" placeholder="+91 98765 43210">
+                                                </div>
+                                                <div class="col-sm-6">
+                                                    <label for="facultyCoordinatorDepartment" class="form-label">Department</label>
+                                                    <input type="text" class="form-control" id="facultyCoordinatorDepartment" value="Computer Science">
+                                                </div>
+                                            </div>
+                                            <div class="mt-3">
+                                                <label for="facultyCoordinatorPhoto" class="form-label">Faculty Coordinator Photo</label>
+                                                <div class="d-flex align-items-center gap-3">
+                                                    <div class="coordinator-photo-preview" id="facultyPhotoPreview" style="width: 100px; height: 100px; border: 2px dashed #ddd; border-radius: 8px; display: flex; align-items: center; justify-content: center; background-color: #f8f9fa; overflow: hidden;">
+                                                        <img id="facultyPhotoImg" src="" alt="Faculty Photo" style="max-width: 100%; max-height: 100%; display: none;">
+                                                        <span class="text-muted small" id="facultyPhotoPlaceholder">No Image</span>
+                                                    </div>
+                                                    <div class="flex-grow-1">
+                                                        <input class="form-control form-control-sm" type="file" id="facultyCoordinatorPhoto" accept="image/*">
+                                                        <button type="button" class="btn btn-sm btn-outline-danger mt-1" id="removeFacultyPhoto" style="display: none;">Remove Photo</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="studentCoordinator" class="form-label">Student Coordinator</label>
+                                            <input type="text" class="form-control" id="studentCoordinator" value="Rahul Sharma">
+                                            <div class="row g-2 mt-2">
+                                                <div class="col-sm-6">
+                                                    <label for="studentCoordinatorPhone" class="form-label">Contact Number</label>
+                                                    <input type="tel" class="form-control" id="studentCoordinatorPhone" value="+91 91234 56780" inputmode="tel" placeholder="+91 91234 56780">
+                                                </div>
+                                                <div class="col-sm-6">
+                                                    <label for="studentCoordinatorDepartment" class="form-label">Department</label>
+                                                    <input type="text" class="form-control" id="studentCoordinatorDepartment" value="Information Technology">
+                                                </div>
+                                            </div>
+                                            <div class="mt-3">
+                                                <label for="studentCoordinatorPhoto" class="form-label">Student Coordinator Photo</label>
+                                                <div class="d-flex align-items-center gap-3">
+                                                    <div class="coordinator-photo-preview" id="studentPhotoPreview" style="width: 100px; height: 100px; border: 2px dashed #ddd; border-radius: 8px; display: flex; align-items: center; justify-content: center; background-color: #f8f9fa; overflow: hidden;">
+                                                        <img id="studentPhotoImg" src="" alt="Student Photo" style="max-width: 100%; max-height: 100%; display: none;">
+                                                        <span class="text-muted small" id="studentPhotoPlaceholder">No Image</span>
+                                                    </div>
+                                                    <div class="flex-grow-1">
+                                                        <input class="form-control form-control-sm" type="file" id="studentCoordinatorPhoto" accept="image/*">
+                                                        <button type="button" class="btn btn-sm btn-outline-danger mt-1" id="removeStudentPhoto" style="display: none;">Remove Photo</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="clubEmail" class="form-label">Club Email</label>
+                                        <input type="email" class="form-control" id="clubEmail" value="csi@kec.edu">
+                                    </div>
+                                </div>
+                                
+                                <div class="form-section">
+                                    <h5>Social Media Links</h5>
+                                    <div class="mb-3">
+                                        <label for="facebookLink" class="form-label">Facebook</label>
+                                        <input type="url" class="form-control" id="facebookLink" value="https://facebook.com/kecsi">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="instagramLink" class="form-label">Instagram</label>
+                                        <input type="url" class="form-control" id="instagramLink" value="https://instagram.com/kecsi">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="linkedinLink" class="form-label">LinkedIn</label>
+                                        <input type="url" class="form-control" id="linkedinLink" value="https://linkedin.com/company/kecsi">
+                                    </div>
+                                </div>
+                                
+                                <button type="submit" class="btn btn-primary">Save Changes</button>
+                            </form>
+                        </div>
+                        
+                        <!-- Members Tab -->
+                        <div class="tab-pane fade" id="members">
+                            <h3 class="mb-4">Club Members</h3>
+                            <div class="club-card mb-4">
+                                <div class="club-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                    <h5 class="mb-0">Pending Registrations</h5>
+                                </div>
+                                <div class="club-card-body" id="pendingRegistrationsCard">
+                                    <p class="text-muted mb-0 small">No pending registrations.</p>
+                                </div>
+                            </div>
+
+                            <!-- Executive Members Section -->
+                            <div class="club-card mb-4">
+                                <div class="club-card-header d-flex justify-content-between align-items-center">
+                                    <h5 class="mb-0">Executive Members</h5>
+                                    <button class="btn btn-sm btn-primary" id="addExecutiveBtn">Add Executive</button>
+                                </div>
+                                <div class="club-card-body">
+                                    <div class="row g-3" id="executiveMembersGrid">
+                                        <!-- Executive members will be loaded here -->
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Registered Members Section -->
+                            <div class="club-card">
+                                <div class="club-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                    <h5 class="mb-0">Registered Members</h5>
+                                    <div class="d-flex gap-2 flex-wrap">
+                                        <button class="btn btn-sm btn-primary" id="addMemberBtn">Add Member</button>
+                                        <button class="btn btn-sm btn-outline-secondary" id="exportMembersBtn">Export</button>
+                                    </div>
+                                </div>
+                                <div class="club-card-body">
+                                    <div class="mb-3">
+                                        <div class="row g-2">
+                                            <div class="col-md-8">
+                                                <input type="text" class="form-control" id="searchMembers" placeholder="Search members by name, department, or year...">
+                                            </div>
+                                            <div class="col-md-4">
+                                                <select class="form-control" id="filterRole">
+                                                    <option value="">All Roles</option>
+                                                    <option value="Member">Member</option>
+                                                    <option value="Core Member">Core Member</option>
+                                                    <option value="Executive">Executive</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Desktop Table View -->
+                                    <div class="table-responsive d-none d-md-block">
+                                        <table class="table table-hover align-middle">
+                                            <thead>
+                                                <tr>
+                                                    <th>Photo</th>
+                                                    <th>ID</th>
+                                                    <th>Name</th>
+                                                    <th>Department</th>
+                                                    <th>Year</th>
+                                                    <th>Role</th>
+                                                    <th>Status</th>
+                                                    <th>Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="membersTableBody">
+                                                <!-- Members will be loaded here -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    
+                                    <!-- Mobile Card View -->
+                                    <div class="row g-3 d-md-none" id="membersCardView">
+                                        <!-- Members will be loaded here -->
+                                    </div>
+                                    
+                                    <nav aria-label="Page navigation" class="mt-3">
+                                        <ul class="pagination justify-content-center">
+                                            <li class="page-item disabled">
+                                                <a class="page-link" href="#" tabindex="-1">Previous</a>
+                                            </li>
+                                            <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                                            <li class="page-item"><a class="page-link" href="#">2</a></li>
+                                            <li class="page-item"><a class="page-link" href="#">3</a></li>
+                                            <li class="page-item">
+                                                <a class="page-link" href="#">Next</a>
+                                            </li>
+                                        </ul>
+                                    </nav>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Events Tab -->
+                        <div class="tab-pane fade" id="events">
+                            <h3 class="mb-4">Events Management</h3>
+                            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                                <div class="d-flex flex-wrap gap-2">
+                                    <button class="btn btn-primary" id="addEventBtn">Add New Event</button>
+                                    <button class="btn btn-outline-dark" id="manageEventsBtn">Manage Events</button>
+                                </div>
+                                <div class="btn-group">
+                                    <button class="btn btn-outline-primary active" data-filter="all">All Events</button>
+                                    <button class="btn btn-outline-primary" data-filter="upcoming">Upcoming</button>
+                                    <button class="btn btn-outline-primary" data-filter="past">Past</button>
+                                </div>
+                            </div>
+                            
+                            <div class="row" id="eventsContainer">
+                                <!-- Events will be loaded here -->
+                            </div>
+                        </div>
+                        
+                        <!-- Announcements Tab -->
+                        <div class="tab-pane fade" id="announcements">
+                            <h3 class="mb-4">Announcements</h3>
+                            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                                <button class="btn btn-primary" id="createAnnouncementBtn">Create Announcement</button>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="showActiveOnly" checked>
+                                    <label class="form-check-label" for="showActiveOnly">Show Active Only</label>
+                                </div>
+                            </div>
+                            
+                            <div id="announcementsContainer">
+                                <!-- Announcements will be loaded here -->
+                            </div>
+                        </div>
+                        
+                        <!-- Gallery Tab -->
+                        <div class="tab-pane fade" id="gallery">
+                            <h3 class="mb-4">Gallery Management</h3>
+                            <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-3 gap-2">
+                                <button type="button" class="btn btn-primary w-100 w-md-auto" id="uploadGalleryBtn">
+                                    <i class="bi bi-upload me-1"></i>Upload Images
+                                </button>
+                                <div class="btn-group w-100 w-md-auto" id="galleryFilterGroup" role="group">
+                                    <button type="button" class="btn btn-outline-primary active" data-filter="all" id="filterAllBtn">
+                                        <i class="bi bi-grid me-1"></i>All
+                                    </button>
+                                    <button type="button" class="btn btn-outline-primary" data-filter="events" id="filterEventsBtn">
+                                        <i class="bi bi-calendar-event me-1"></i>Events
+                                    </button>
+                                    <button type="button" class="btn btn-outline-primary" data-filter="workshops" id="filterWorkshopsBtn">
+                                        <i class="bi bi-tools me-1"></i>Workshops
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="row" id="galleryContainer">
+                                <!-- Gallery items will be dynamically loaded here -->
+                            </div>
+                        </div>
+                        
+                        <!-- Settings Tab -->
+                        <div class="tab-pane fade" id="settings">
+                            <h3 class="mb-4">Settings</h3>
+                            <form id="settingsForm">
+                                <div class="form-section">
+                                    <h5>Account Settings</h5>
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="adminName" class="form-label">Admin Name</label>
+                                            <input type="text" class="form-control" id="adminName" value="CSI Club Admin">
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="adminEmail" class="form-label">Email Address</label>
+                                            <input type="email" class="form-control" id="adminEmail" value="admin@csi.kec.edu">
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="currentPassword" class="form-label">Current Password</label>
+                                        <input type="password" class="form-control" id="currentPassword">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="newPassword" class="form-label">New Password</label>
+                                        <input type="password" class="form-control" id="newPassword">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="confirmPassword" class="form-label">Confirm New Password</label>
+                                        <input type="password" class="form-control" id="confirmPassword">
+                                    </div>
+                                </div>
+                                
+                                <div class="form-section">
+                                    <h5>Notification Settings</h5>
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" id="emailNotifications" checked>
+                                        <label class="form-check-label" for="emailNotifications">
+                                            Email notifications for new member registrations
+                                        </label>
+                                    </div>
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" id="eventReminders" checked>
+                                        <label class="form-check-label" for="eventReminders">
+                                            Event reminders 24 hours before
+                                        </label>
+                                    </div>
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" id="weeklyReports">
+                                        <label class="form-check-label" for="weeklyReports">
+                                            Weekly activity reports
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-section">
+                                    <h5>Club Preferences</h5>
+                                    <div class="mb-3">
+                                        <label for="autoApproveMembers" class="form-label">Auto-approve new members</label>
+                                        <select class="form-select" id="autoApproveMembers">
+                                            <option value="yes">Yes</option>
+                                            <option value="no" selected>No</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="maxMembers" class="form-label">Maximum Members Allowed</label>
+                                        <input type="number" class="form-control" id="maxMembers" value="50">
+                                    </div>
+                                </div>
+                                
+                                <button type="submit" class="btn btn-primary">Save Settings</button>
+                                <button type="button" class="btn btn-outline-secondary" id="resetSettingsBtn">Reset to Default</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Announcement Modal -->
+    <div class="modal fade" id="announcementModal" tabindex="-1" aria-labelledby="announcementModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="announcementModalLabel">Create New Announcement</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="announcementForm">
+                        <input type="hidden" id="announcementEditingId" value="">
+                        <div class="mb-3">
+                            <label for="announcementTitle" class="form-label">Title</label>
+                            <input type="text" class="form-control" id="announcementTitle" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="announcementContent" class="form-label">Content</label>
+                            <textarea class="form-control" id="announcementContent" rows="4" required></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="announcementStart" class="form-label">Start Date</label>
+                                <input type="date" class="form-control" id="announcementStart" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="announcementEnd" class="form-label">End Date</label>
+                                <input type="date" class="form-control" id="announcementEnd" required>
+                            </div>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="publishAnnouncement" checked>
+                            <label class="form-check-label" for="publishAnnouncement">
+                                <i class="bi bi-eye me-1"></i> Publish on public page
+                            </label>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="sendEmailNotification">
+                            <label class="form-check-label" for="sendEmailNotification">
+                                Send email notification to all members
+                            </label>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" id="publishAnnouncementBtn" class="btn btn-primary">Publish Announcement</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Event Modal -->
+    <div class="modal fade" id="addEventModal" tabindex="-1" aria-labelledby="addEventModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addEventModalLabel">Add New Event</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addEventForm">
+                        <div class="mb-3">
+                            <label for="eventTitle" class="form-label">Event Title</label>
+                            <input type="text" class="form-control" id="eventTitle" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="eventDescription" class="form-label">Description</label>
+                            <textarea class="form-control" id="eventDescription" rows="3" required></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="eventDate" class="form-label">Date</label>
+                                <input type="date" class="form-control" id="eventDate" required>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label for="eventStartTime" class="form-label">Start Time</label>
+                                <input type="time" class="form-control" id="eventStartTime" required>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label for="eventEndTime" class="form-label">End Time</label>
+                                <input type="time" class="form-control" id="eventEndTime" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Registration Form</label>
+                            <div id="formFieldPreview" class="d-flex flex-wrap gap-2 mb-2">
+                                <!-- chips injected by JS -->
+                            </div>
+                            <button type="button" class="btn btn-outline-primary btn-sm" id="openFormBuilderBtn">
+                                <i class="bi bi-pencil-square me-1"></i>Create Form
+                            </button>
+                            <div class="form-text">Define the fields coordinators will collect from students.</div>
+                            <input type="hidden" id="eventFormSchema" value=""><!-- JSON encoded schema -->
+                        </div>
+                        <div class="mb-3">
+                            <label for="eventVenue" class="form-label">Venue</label>
+                            <input type="text" class="form-control" id="eventVenue" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="eventParticipants" class="form-label">Expected Participants</label>
+                            <input type="number" class="form-control" id="eventParticipants" min="1" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="eventAudience" class="form-label">Who can participate?</label>
+                            <select class="form-select" id="eventAudience" required>
+                                <option value="kec_only">Only KEC Students</option>
+                                <option value="outside_only">Only Non-KEC Students</option>
+                                <option value="both" selected>KEC & External Students</option>
+                            </select>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="publishEvent" checked>
+                            <label class="form-check-label" for="publishEvent">
+                                <i class="bi bi-eye me-1"></i> Publish on public page
+                            </label>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" id="saveEventBtn" class="btn btn-primary">Create Event</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Registration Form Builder Modal -->
+    <div class="modal fade" id="formBuilderModal" tabindex="-1" aria-labelledby="formBuilderModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="formBuilderModalLabel">Configure Registration Form</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-primary d-flex align-items-center" role="alert">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <div>
+                            Basic student details are already included. Add extra questions specific to this event if needed.
+                        </div>
+                    </div>
+
+                    <h6 class="text-uppercase text-muted small mb-2">Fields in this form</h6>
+                    <div id="formBuilderFieldsList" class="list-group mb-4">
+                        <!-- populated via JS -->
+                    </div>
+
+                    <form id="formBuilderAddFieldForm" class="border rounded-3 p-3 bg-light-subtle">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="formBuilderFieldLabel" class="form-label">Field label</label>
+                                <input type="text" class="form-control" id="formBuilderFieldLabel" placeholder="e.g. Parent Contact Number" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="formBuilderFieldType" class="form-label">Field type</label>
+                                <select id="formBuilderFieldType" class="form-select" required>
+                                    <option value="text" selected>Short text</option>
+                                    <option value="textarea">Paragraph</option>
+                                    <option value="number">Number</option>
+                                    <option value="date">Date</option>
+                                    <option value="time">Time</option>
+                                    <option value="datetime">Date &amp; time</option>
+                                    <option value="checkbox">Checkbox group</option>
+                                    <option value="radio">Radio buttons</option>
+                                    <option value="select">Dropdown</option>
+                                </select>
+                            </div>
+                            <div class="col-12 d-none" id="formBuilderOptionsWrapper">
+                                <label for="formBuilderFieldOptions" class="form-label">Options</label>
+                                <textarea id="formBuilderFieldOptions" class="form-control" rows="2" placeholder="Enter options separated by commas"></textarea>
+                                <div class="form-builder-options-hint">Example: Option A, Option B, Option C</div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check mt-2">
+                                    <input class="form-check-input" type="checkbox" id="formBuilderFieldRequired" checked>
+                                    <label class="form-check-label" for="formBuilderFieldRequired">
+                                        Required field
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-6 text-md-end">
+                                <button type="submit" class="btn btn-primary mt-2">
+                                    <i class="bi bi-plus-circle me-1"></i>Add field
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="formBuilderSaveBtn">
+                        <i class="bi bi-check2-circle me-1"></i>Save form
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Member Modal -->
+    <div class="modal fade" id="addMemberModal" tabindex="-1" aria-labelledby="addMemberModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addMemberModalLabel">Add New Member</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addMemberForm">
+                        <div class="mb-3">
+                            <label for="newMemberName" class="form-label">Name</label>
+                            <input type="text" class="form-control" id="newMemberName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="newMemberDepartment" class="form-label">Department</label>
+                            <select class="form-select" id="newMemberDepartment" required>
+                                <option value="">-- Select Department --</option>
+                                <option value="CSE">CSE</option>
+                                <option value="IT">IT</option>
+                                <option value="ECE">ECE</option>
+                                <option value="EEE">EEE</option>
+                                <option value="MECH">MECH</option>
+                                <option value="CIVIL">CIVIL</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="newMemberYear" class="form-label">Year</label>
+                            <select class="form-select" id="newMemberYear" required>
+                                <option value="">-- Select Year --</option>
+                                <option value="I">I</option>
+                                <option value="II">II</option>
+                                <option value="III">III</option>
+                                <option value="IV">IV</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="newMemberRole" class="form-label">Role</label>
+                            <select class="form-select" id="newMemberRole" required>
+                                <option value="Member">Member</option>
+                                <option value="Core Member">Core Member</option>
+                                <option value="Executive">Executive</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" id="saveNewMemberBtn" class="btn btn-primary">Add Member</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Member Modal -->
+    <div class="modal fade" id="viewMemberModal" tabindex="-1" aria-labelledby="viewMemberModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="viewMemberModalLabel">Member Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-4 text-center mb-3">
+                            <div class="member-photo-container mx-auto mb-3">
+                                <img id="viewMemberPhoto" src="https://via.placeholder.com/150" alt="Member Photo" class="member-photo rounded-circle" style="width: 150px; height: 150px; object-fit: cover;">
+                            </div>
+                        </div>
+                        <div class="col-md-8">
+                            <table class="table table-borderless">
+                                <tbody>
+                                    <tr>
+                                        <th width="40%">Member ID:</th>
+                                        <td id="viewMemberId">-</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Name:</th>
+                                        <td id="viewMemberName">-</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Department:</th>
+                                        <td id="viewMemberDepartment">-</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Year:</th>
+                                        <td id="viewMemberYear">-</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Role:</th>
+                                        <td id="viewMemberRole">-</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Status:</th>
+                                        <td id="viewMemberStatus">-</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Email:</th>
+                                        <td id="viewMemberEmail">-</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Phone:</th>
+                                        <td id="viewMemberPhone">-</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Joined Date:</th>
+                                        <td id="viewMemberJoinedDate">-</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" id="editFromViewBtn">Edit Member</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Member Modal -->
+    <div class="modal fade" id="editMemberModal" tabindex="-1" aria-labelledby="editMemberModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editMemberModalLabel">Edit Member</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editMemberForm">
+                        <input type="hidden" id="editMemberId" value="">
+                        <div class="row">
+                            <div class="col-md-4 text-center mb-3">
+                                <div class="member-photo-container mx-auto mb-3">
+                                    <img id="editMemberPhoto" src="https://via.placeholder.com/150" alt="Member Photo" class="member-photo rounded-circle" style="width: 150px; height: 150px; object-fit: cover;">
+                                    <button type="button" class="btn btn-sm btn-outline-primary mt-2" id="changeEditMemberPhoto">
+                                        <i class="bi bi-camera me-1"></i>Change Photo
+                                    </button>
+                                    <input type="file" class="d-none" id="editMemberPhotoInput" accept="image/*">
+                                </div>
+                            </div>
+                            <div class="col-md-8">
+                                <div class="mb-3">
+                                    <label for="editMemberName" class="form-label">Name <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="editMemberName" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="editMemberDepartment" class="form-label">Department <span class="text-danger">*</span></label>
+                                    <select class="form-select" id="editMemberDepartment" required>
+                                        <option value="">-- Select Department --</option>
+                                        <option value="CSE">CSE</option>
+                                        <option value="IT">IT</option>
+                                        <option value="ECE">ECE</option>
+                                        <option value="EEE">EEE</option>
+                                        <option value="MECH">MECH</option>
+                                        <option value="CIVIL">CIVIL</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="editMemberYear" class="form-label">Year <span class="text-danger">*</span></label>
+                                    <select class="form-select" id="editMemberYear" required>
+                                        <option value="">-- Select Year --</option>
+                                        <option value="I">I</option>
+                                        <option value="II">II</option>
+                                        <option value="III">III</option>
+                                        <option value="IV">IV</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="editMemberRole" class="form-label">Role <span class="text-danger">*</span></label>
+                                    <select class="form-select" id="editMemberRole" required>
+                                        <option value="">-- Select Role --</option>
+                                        <option value="Member">Member</option>
+                                        <option value="Core Member">Core Member</option>
+                                        <option value="Executive">Executive</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="editMemberStatus" class="form-label">Status <span class="text-danger">*</span></label>
+                                    <select class="form-select" id="editMemberStatus" required>
+                                        <option value="Active">Active</option>
+                                        <option value="Pending">Pending</option>
+                                        <option value="Inactive">Inactive</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="editMemberEmail" class="form-label">Email</label>
+                                    <input type="email" class="form-control" id="editMemberEmail">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="editMemberPhone" class="form-label">Phone</label>
+                                    <input type="tel" class="form-control" id="editMemberPhone">
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="saveMemberBtn">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gallery Upload/Edit Modal -->
+    <div class="modal fade" id="galleryModal" tabindex="-1" aria-labelledby="galleryModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="galleryModalLabel">Upload Image</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="galleryForm">
+                        <input type="hidden" id="galleryEditingId" value="">
+                        <div class="mb-3">
+                            <label for="galleryImage" class="form-label">Image <span class="text-danger">*</span></label>
+                            <input type="file" class="form-control" id="galleryImage" accept="image/*">
+                            <div class="invalid-feedback">Please select an image</div>
+                            <div class="mt-2" id="galleryImagePreview" style="max-height: 200px; overflow: hidden; display: none;">
+                                <img id="galleryPreviewImg" src="" alt="Preview" class="img-fluid">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="galleryTitle" class="form-label">Title <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="galleryTitle" required>
+                            <div class="invalid-feedback">Please enter a title</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="galleryDescription" class="form-label">Description</label>
+                            <textarea class="form-control" id="galleryDescription" rows="3"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="galleryCategory" class="form-label">Category <span class="text-danger">*</span></label>
+                            <select class="form-select" id="galleryCategory" required>
+                                <option value="">-- Select Category --</option>
+                                <option value="events">Events</option>
+                                <option value="workshops">Workshops</option>
+                                <option value="competitions">Competitions</option>
+                                <option value="meetings">Meetings</option>
+                            </select>
+                            <div class="invalid-feedback">Please select a category</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="galleryDate" class="form-label">Date <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control" id="galleryDate" required>
+                            <div class="invalid-feedback">Please select a date</div>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="publishGallery" checked>
+                            <label class="form-check-label" for="publishGallery">
+                                <i class="bi bi-eye me-1"></i> Publish on public page
+                            </label>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" id="saveGalleryBtn" class="btn btn-primary">
+                        <i class="bi bi-upload me-1"></i>Publish Image
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirm Delete Modal -->
+    <div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="confirmDeleteLabel">Confirm Deletion</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p id="confirmDeleteMessage" class="mb-0">Are you sure you want to delete this item? This action cannot be undone.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" id="confirmDeleteBtn" class="btn btn-danger">Delete</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="auth.js"></script>
+    <script src="registration .js"></script>
+    <script>
+        // =============================================
+        // CLUB DATA ISOLATION WITH PUBLISH FUNCTIONALITY
+        // =============================================
+        
+        // Global variables
+        let currentClubId = 'csi'; // Default club
+        let pendingDelete = { type: '', id: '' };
+        let superAdminDashboardEl = null;
+        let coordinatorDashboardEl = null;
+        let registrationFormBuilderInitialized = false;
+
+        const DEFAULT_REGISTRATION_FIELDS = [
+            { id: 'student_name', label: 'Student Name', type: 'text', required: true, locked: true },
+            { id: 'roll_number', label: 'Roll Number', type: 'text', required: true, locked: true },
+            { id: 'department', label: 'Department', type: 'text', required: true, locked: true },
+            { id: 'class_section', label: 'Class Section', type: 'text', required: true, locked: true },
+            { id: 'event_name', label: 'Event Name', type: 'text', required: true, locked: true }
+        ];
+
+        const FORM_FIELD_TYPE_LABELS = {
+            text: 'Short text',
+            textarea: 'Paragraph',
+            number: 'Number',
+            date: 'Date',
+            time: 'Time',
+            datetime: 'Date & Time',
+            checkbox: 'Checkboxes',
+            radio: 'Radio buttons',
+            select: 'Dropdown'
+        };
+
+        const CHOICE_FIELD_TYPES = ['checkbox', 'radio', 'select'];
+
+        let activeFormSchema = getDefaultFormSchema();
+        let draftFormSchema = null;
+        let loggedInAdmin = null;
+        
+        // Club-specific data storage keys
+        function getClubStorageKey(key, clubId = currentClubId) {
+            return `club_${clubId}_${key}`;
+        }
+        
+        // Public data storage key (for home page)
+        function getPublicStorageKey(key) {
+            return `public_${key}`;
+        }
+        
+        // Club data templates with your club names
+        const clubDataTemplates = {
+            'csi': {
+                name: 'CSI Club',
+                description: 'The CSI Club is dedicated to fostering technological innovation and knowledge sharing among students. We organize workshops, hackathons, and tech talks to enhance technical skills.',
+                email: 'csi@kec.edu',
+                facultyCoordinator: 'Dr. S. Kumar',
+                studentCoordinator: 'Rahul Sharma',
+                published: true,
+                members: [
+                    { id: 'CSI001', name: 'John Doe', department: 'CSE', year: 'III', role: 'Member', status: 'Active', email: 'john.doe@kec.edu', phone: '+91 98765 43210', joinDate: '2023-10-15' },
+                    { id: 'CSI002', name: 'Jane Smith', department: 'IT', year: 'II', role: 'Core Member', status: 'Active', email: 'jane.smith@kec.edu', phone: '+91 98765 43211', joinDate: '2023-10-12' },
+                    { id: 'CSI003', name: 'Robert Johnson', department: 'ECE', year: 'IV', role: 'Executive', status: 'Active', email: 'robert.j@kec.edu', phone: '+91 98765 43212', joinDate: '2023-10-10' }
+                ],
+                executives: [
+                    { id: 'CSI003', name: 'Robert Johnson', department: 'ECE', year: 'IV', role: 'President' }
+                ],
+                events: [
+                    { id: 1, title: 'Web Development Workshop', description: 'Learn modern web development technologies', date: '2023-11-15', time: '10:00 AM - 4:00 PM', venue: 'CS Lab 1', participants: 45, status: 'upcoming', published: true },
+                    { id: 2, title: 'Hackathon 2023', description: 'Annual coding competition', date: '2023-11-05', time: '9:00 AM - 9:00 PM', venue: 'Seminar Hall', participants: 120, status: 'ongoing', published: true },
+                    { id: 3, title: 'AI & ML Seminar', description: 'Introduction to Artificial Intelligence and Machine Learning', date: '2023-10-20', time: '2:00 PM - 4:00 PM', venue: 'Auditorium', participants: 85, status: 'completed', published: true }
+                ],
+                announcements: [
+                    { id: 1, title: 'Upcoming Workshop on Web Development', content: 'We are excited to announce a hands-on workshop on modern web development techniques. All club members are encouraged to participate.', startDate: '2023-10-25', endDate: '2023-11-15', status: 'Active', published: true },
+                    { id: 2, title: 'Hackathon Registration Open', content: 'Registration for our annual hackathon is now open. Form teams of 2-4 members and register before the deadline.', startDate: '2023-09-15', endDate: '2023-10-10', status: 'Expired', published: false }
+                ],
+                gallery: [
+                    { id: 1, title: 'Workshop Session', description: 'Students participating in web development workshop', category: 'workshops', date: '2023-10-15', published: true },
+                    { id: 2, title: 'Hackathon Winners', description: 'Winners of the annual hackathon competition', category: 'events', date: '2023-09-20', published: true }
+                ]
+            },
+            'rotaract': {
+                name: 'Rotaract Club',
+                description: 'The Rotaract Club focuses on community service, leadership development, and professional growth. We organize social service activities and community development projects.',
+                email: 'rotaract@kec.edu',
+                facultyCoordinator: 'Dr. A. Sharma',
+                studentCoordinator: 'Priya Patel',
+                published: true,
+                members: [],
+                executives: [],
+                events: [],
+                announcements: [],
+                gallery: []
+            },
+            'cultural': {
+                name: 'Cultural Club',
+                description: 'The Cultural Club promotes artistic expression and cultural activities. We organize dance, music, drama, and various cultural events throughout the year.',
+                email: 'cultural@kec.edu',
+                facultyCoordinator: 'Dr. M. Verma',
+                studentCoordinator: 'Anjali Reddy',
+                published: true,
+                members: [],
+                executives: [],
+                events: [],
+                announcements: [],
+                gallery: []
+            },
+            'eec': {
+                name: 'EEC Club',
+                description: 'The EEC Club focuses on electrical and electronics engineering innovations. We conduct technical workshops, project exhibitions, and industry interactions.',
+                email: 'eec@kec.edu',
+                facultyCoordinator: 'Prof. R. Kumar',
+                studentCoordinator: 'Vikram Singh',
+                published: true,
+                members: [],
+                executives: [],
+                events: [],
+                announcements: [],
+                gallery: []
+            },
+            'sdc': {
+                name: 'SDC Club',
+                description: 'The SDC Club promotes skill development and career enhancement. We organize training programs, soft skills workshops, and placement preparation sessions.',
+                email: 'sdc@kec.edu',
+                facultyCoordinator: 'Dr. K. Nair',
+                studentCoordinator: 'Rohan Mehta',
+                published: true,
+                members: [],
+                executives: [],
+                events: [],
+                announcements: [],
+                gallery: []
+            },
+            'pasumaivanam': {
+                name: 'Pasumaivanam Club',
+                description: 'The Pasumaivanam Club focuses on environmental awareness and sustainability. We organize tree plantation drives, clean-up campaigns, and eco-friendly initiatives.',
+                email: 'pasumaivanam@kec.edu',
+                facultyCoordinator: 'Dr. P. Raj',
+                studentCoordinator: 'Sneha Kumar',
+                published: true,
+                members: [],
+                executives: [],
+                events: [],
+                announcements: [],
+                gallery: []
+            },
+            'kmc': {
+                name: 'KMC Club',
+                description: 'The KMC Club promotes medical awareness and health education. We organize health camps, first-aid training, and wellness programs for students.',
+                email: 'kmc@kec.edu',
+                facultyCoordinator: 'Dr. S. Gupta',
+                studentCoordinator: 'Arun Kumar',
+                published: true,
+                members: [],
+                executives: [],
+                events: [],
+                announcements: [],
+                gallery: []
+            },
+            'iste': {
+                name: 'ISTE Club',
+                description: 'The ISTE Club focuses on technical education and engineering excellence. We conduct technical symposiums, paper presentations, and research workshops.',
+                email: 'iste@kec.edu',
+                facultyCoordinator: 'Dr. R. Venkat',
+                studentCoordinator: 'Deepa Sharma',
+                published: true,
+                members: [],
+                executives: [],
+                events: [],
+                announcements: [],
+                gallery: []
+            },
+            'cug': {
+                name: 'CUG Club',
+                description: 'The CUG Club promotes gaming and esports activities. We organize gaming tournaments, coding competitions, and digital entertainment events.',
+                email: 'cug@kec.edu',
+                facultyCoordinator: 'Prof. M. Anand',
+                studentCoordinator: 'Karthik Raj',
+                published: true,
+                members: [],
+                executives: [],
+                events: [],
+                announcements: [],
+                gallery: []
+            },
+            'csea': {
+                name: 'CSEA Club',
+                description: 'The CSEA Club focuses on computer science and engineering advancements. We organize coding competitions, tech talks, and software development workshops.',
+                email: 'csea@kec.edu',
+                facultyCoordinator: 'Dr. S. Balaji',
+                studentCoordinator: 'Nisha Patel',
+                published: true,
+                members: [],
+                executives: [],
+                events: [],
+                announcements: [],
+                gallery: []
+            },
+            'photography': {
+                name: 'Photography Club',
+                description: 'The Photography Club nurtures creative photography skills and visual storytelling. We organize photo walks, workshops, and photography exhibitions.',
+                email: 'photography@kec.edu',
+                facultyCoordinator: 'Dr. A. Mehta',
+                studentCoordinator: 'Rahul Verma',
+                published: true,
+                members: [],
+                executives: [],
+                events: [],
+                announcements: [],
+                gallery: []
+            }
+        };
+        
+        // Initialize club data
+        function initializeClubData(clubId = currentClubId) {
+            const storageKey = getClubStorageKey('data', clubId);
+            let clubData = JSON.parse(localStorage.getItem(storageKey));
+            
+            if (!clubData) {
+                // Create initial data from template
+                const template = clubDataTemplates[clubId] || clubDataTemplates['csi'];
+                clubData = JSON.parse(JSON.stringify(template));
+                localStorage.setItem(storageKey, JSON.stringify(clubData));
+            }
+            
+            return clubData;
+        }
+
+        // Save club data
+        function saveClubData(clubId, data) {
+            const storageKey = getClubStorageKey('data', clubId);
+            localStorage.setItem(storageKey, JSON.stringify(data));
+            notifyDataChanged();
+        }
+        
+        // Get current club data
+        function getCurrentClubData() {
+            return initializeClubData(currentClubId);
+        }
+        
+        // Update public data (for home page)
+        function updatePublicData() {
+            const clubData = getCurrentClubData();
+            const publicData = {
+                name: clubData.name,
+                description: clubData.description,
+                email: clubData.email,
+                facultyCoordinator: clubData.facultyCoordinator,
+                studentCoordinator: clubData.studentCoordinator,
+                published: clubData.published,
+                events: clubData.events
+                    .filter(event => event.published)
+                    .map(event => ({
+                        ...event,
+                        formSchema: parseFormSchemaValue(event.formSchema || event.registrationForm || event.registrationSchema),
+                        registrationUrl: null,
+                        registrationLink: null
+                    })),
+                announcements: clubData.announcements.filter(announcement => announcement.published),
+                gallery: clubData.gallery.filter(item => item.published)
+            };
+            
+            const publicKey = getPublicStorageKey(currentClubId);
+            localStorage.setItem(publicKey, JSON.stringify(publicData));
+        }
+        
+        // Load club-specific data
+        function loadClubData(clubId) {
+            currentClubId = clubId;
+            const clubData = getCurrentClubData();
+            const selector = document.getElementById('clubSelector');
+            if (selector && selector.value !== clubId) {
+                selector.value = clubId;
+            }
+            
+            // Update UI with club data
+            updateClubUI(clubData);
+            
+            // Load members
+            loadMembersData();
+            
+            // Load events
+            loadEventsData();
+            
+            // Load announcements
+            loadAnnouncementsData();
+            
+            // Load gallery
+            loadGalleryData();
+            
+            // Load messages from super admin for this club
+            loadCoordinatorMessages(clubId);
+
+            // Update published content count
+            updatePublishedCount();
+            
+            console.log(`Loaded data for: ${clubData.name}`);
+        }
+        
+        // Update UI with club data
+        function updateClubUI(clubData) {
+            // Update club information form
+            const clubNameInput = document.getElementById('clubName');
+            const clubDescription = document.getElementById('clubDescription');
+            const clubEmail = document.getElementById('clubEmail');
+            const facultyCoordinator = document.getElementById('facultyCoordinator');
+            const studentCoordinator = document.getElementById('studentCoordinator');
+            const publishClubInfo = document.getElementById('publishClubInfo');
+            
+            if (clubNameInput) clubNameInput.value = clubData.name;
+            if (clubDescription) clubDescription.value = clubData.description;
+            if (clubEmail) clubEmail.value = clubData.email;
+            if (facultyCoordinator) facultyCoordinator.value = clubData.facultyCoordinator;
+            if (studentCoordinator) studentCoordinator.value = clubData.studentCoordinator;
+            if (publishClubInfo) publishClubInfo.checked = clubData.published;
+            
+            // Update sidebar and header
+            const currentClubTitle = document.getElementById('currentClubTitle');
+            if (currentClubTitle) {
+                currentClubTitle.textContent = `${clubData.name} Admin`;
+            }
+            
+            // Update stats
+            const activeMembersCount = document.getElementById('activeMembersCount');
+            const upcomingEventsCount = document.getElementById('upcomingEventsCount');
+            
+            if (activeMembersCount) {
+                activeMembersCount.textContent = clubData.members.filter(m => m.status === 'Active').length;
+            }
+            
+            if (upcomingEventsCount) {
+                upcomingEventsCount.textContent = clubData.events.filter(e => e.status === 'upcoming').length;
+            }
+        }
+        
+        // Update published content count
+        function updatePublishedCount() {
+            const clubData = getCurrentClubData();
+            const publishedCount = document.getElementById('publishedContentCount');
+            const dashboardPublishedCount = document.getElementById('dashboardPublishedCount');
+            
+            const count = 
+                (clubData.published ? 1 : 0) +
+                clubData.events.filter(e => e.published).length +
+                clubData.announcements.filter(a => a.published).length +
+                clubData.gallery.filter(g => g.published).length;
+            
+            if (publishedCount) publishedCount.textContent = count;
+            if (dashboardPublishedCount) dashboardPublishedCount.textContent = count;
+        }
+        
+        function getDefaultFormSchema() {
+            return {
+                includeDefaults: true,
+                customFields: []
+            };
+        }
+
+        function formBuilderNeedsOptions(type) {
+            return CHOICE_FIELD_TYPES.includes(type);
+        }
+
+        function cloneFormSchema(schema) {
+            return JSON.parse(JSON.stringify(schema || getDefaultFormSchema()));
+        }
+
+        function normalizeCustomField(field) {
+            if (!field || typeof field !== 'object') return null;
+            const label = (field.label || '').toString().trim();
+            if (!label) return null;
+
+            const type = FORM_FIELD_TYPE_LABELS[field.type] ? field.type : 'text';
+            const normalized = {
+                id: field.id || `custom_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+                label,
+                type,
+                required: field.required !== undefined ? Boolean(field.required) : true
+            };
+
+            if (formBuilderNeedsOptions(type)) {
+                const rawOptions = Array.isArray(field.options)
+                    ? field.options
+                    : typeof field.options === 'string'
+                        ? field.options.split(',')
+                        : [];
+
+                normalized.options = rawOptions
+                    .map(opt => (opt ?? '').toString().trim())
+                    .filter(Boolean);
+            }
+
+            return normalized;
+        }
+
+        function parseFormSchemaValue(value) {
+            if (!value) {
+                return getDefaultFormSchema();
+            }
+
+            try {
+                const parsed = typeof value === 'string' ? JSON.parse(value) : value;
+                const schema = {
+                    includeDefaults: parsed && parsed.includeDefaults !== false,
+                    customFields: Array.isArray(parsed?.customFields)
+                        ? parsed.customFields.map(normalizeCustomField).filter(Boolean)
+                        : []
+                };
+
+                return schema;
+            } catch (_) {
+                return getDefaultFormSchema();
+            }
+        }
+
+        function getFieldTypeLabel(type) {
+            return FORM_FIELD_TYPE_LABELS[type] || type;
+        }
+
+        function applyFormSchemaToUI(schema) {
+            activeFormSchema = cloneFormSchema(schema);
+            const hiddenInput = document.getElementById('eventFormSchema');
+            if (hiddenInput) {
+                hiddenInput.value = JSON.stringify(activeFormSchema);
+            }
+            renderFormFieldPreview(activeFormSchema);
+        }
+
+        function createFieldChipMarkup(field, isDefault) {
+            const typeLabel = getFieldTypeLabel(field.type);
+            const metaParts = [typeLabel];
+            if (field.required) {
+                metaParts.push('Required');
+            }
+
+            return `
+                <span class="form-field-chip${isDefault ? ' bg-white shadow-sm' : ''}" title="${typeLabel}${field.required ? ' • Required' : ''}">
+                    ${field.label}
+                    <span class="field-type">${metaParts.join(' • ')}</span>
+                </span>
+            `;
+        }
+
+        function renderFormFieldPreview(schema) {
+            const previewEl = document.getElementById('formFieldPreview');
+            if (!previewEl) return;
+
+            const chips = [];
+
+            DEFAULT_REGISTRATION_FIELDS.forEach(field => {
+                chips.push(createFieldChipMarkup(field, true));
+            });
+
+            if (schema.customFields.length) {
+                schema.customFields.forEach(field => {
+                    chips.push(createFieldChipMarkup(field, false));
+                });
+            }
+
+            previewEl.innerHTML = chips.length
+                ? chips.join('')
+                : '<span class="form-builder-empty">No fields configured yet. Click "Create Form" to get started.</span>';
+        }
+
+        function renderFormBuilderListItem(field, isDefault) {
+            const typeLabel = getFieldTypeLabel(field.type);
+            const details = [typeLabel, field.required ? 'Required' : 'Optional'];
+
+            if (formBuilderNeedsOptions(field.type) && field.options && field.options.length) {
+                details.push(`Options: ${field.options.join(', ')}`);
+            }
+
+            return `
+                <div class="list-group-item d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="form-builder-field-header d-flex align-items-center gap-2 mb-1">
+                            <i class="bi ${isDefault ? 'bi-shield-lock' : 'bi-ui-checks'}"></i>
+                            <strong>${field.label}</strong>
+                            <span class="badge ${isDefault ? 'bg-secondary' : 'bg-primary'} form-builder-badge">${isDefault ? 'Default' : 'Custom'}</span>
+                        </div>
+                        <div class="small text-muted">${details.join(' • ')}</div>
+                    </div>
+                    ${isDefault ? '' : `<button type="button" class="btn btn-sm btn-outline-danger" data-remove-field="${field.id}"><i class="bi bi-trash me-1"></i>Remove</button>`}
+                </div>
+            `;
+        }
+
+        function renderFormBuilderList(schema) {
+            const listEl = document.getElementById('formBuilderFieldsList');
+            if (!listEl) return;
+
+            const items = [];
+
+            DEFAULT_REGISTRATION_FIELDS.forEach(field => {
+                items.push(renderFormBuilderListItem(field, true));
+            });
+
+            if (schema.customFields.length) {
+                schema.customFields.forEach(field => {
+                    items.push(renderFormBuilderListItem(field, false));
+                });
+            } else {
+                items.push('<div class="list-group-item form-builder-empty text-center">No additional fields added yet.</div>');
+            }
+
+            listEl.innerHTML = items.join('');
+        }
+
+        function collectAllFormFields(schema) {
+            const collected = [];
+            if (!schema) return collected;
+
+            if (schema.includeDefaults !== false) {
+                DEFAULT_REGISTRATION_FIELDS.forEach(field => {
+                    collected.push({ ...field, isDefault: true });
+                });
+            }
+
+            if (Array.isArray(schema.customFields) && schema.customFields.length) {
+                schema.customFields.forEach(field => {
+                    collected.push({ ...field, isDefault: false });
+                });
+            }
+
+            return collected;
+        }
+
+        function schemaHasFields(schema) {
+            return collectAllFormFields(schema).length > 0;
+        }
+
+        function handleFormBuilderTypeChange(type) {
+            const wrapper = document.getElementById('formBuilderOptionsWrapper');
+            const textarea = document.getElementById('formBuilderFieldOptions');
+            if (!wrapper) return;
+
+            const needsOptions = formBuilderNeedsOptions(type);
+            wrapper.classList.toggle('d-none', !needsOptions);
+
+            if (!needsOptions && textarea) {
+                textarea.value = '';
+                textarea.classList.remove('is-invalid');
+            }
+        }
+
+        function resetFormBuilderAddFieldForm() {
+            const form = document.getElementById('formBuilderAddFieldForm');
+            if (form) {
+                form.reset();
+            }
+
+            const labelInput = document.getElementById('formBuilderFieldLabel');
+            const optionsTextarea = document.getElementById('formBuilderFieldOptions');
+            const typeSelect = document.getElementById('formBuilderFieldType');
+
+            if (labelInput) {
+                labelInput.classList.remove('is-invalid');
+            }
+
+            if (optionsTextarea) {
+                optionsTextarea.classList.remove('is-invalid');
+            }
+
+            if (typeSelect) {
+                typeSelect.value = 'text';
+                handleFormBuilderTypeChange(typeSelect.value);
+            } else {
+                handleFormBuilderTypeChange('text');
+            }
+        }
+
+        function openFormBuilderModal() {
+            const modalEl = document.getElementById('formBuilderModal');
+            if (!modalEl) return;
+
+            draftFormSchema = cloneFormSchema(activeFormSchema);
+            renderFormBuilderList(draftFormSchema);
+            resetFormBuilderAddFieldForm();
+
+            const modalInstance = bootstrap.Modal.getOrCreateInstance(modalEl);
+            modalInstance.show();
+        }
+
+        function handleFormBuilderAddField(event) {
+            event.preventDefault();
+
+            if (!draftFormSchema) {
+                draftFormSchema = cloneFormSchema(activeFormSchema);
+            }
+
+            const labelInput = document.getElementById('formBuilderFieldLabel');
+            const typeSelect = document.getElementById('formBuilderFieldType');
+            const optionsTextarea = document.getElementById('formBuilderFieldOptions');
+            const requiredCheckbox = document.getElementById('formBuilderFieldRequired');
+
+            const label = (labelInput?.value || '').trim();
+            if (!label) {
+                if (labelInput) labelInput.classList.add('is-invalid');
+                return;
+            }
+            if (labelInput) labelInput.classList.remove('is-invalid');
+
+            const type = typeSelect ? typeSelect.value : 'text';
+            const required = requiredCheckbox ? requiredCheckbox.checked : false;
+
+            let options = [];
+            if (formBuilderNeedsOptions(type)) {
+                const raw = (optionsTextarea?.value || '')
+                    .split(',')
+                    .map(opt => opt.trim())
+                    .filter(Boolean);
+
+                if (!raw.length) {
+                    if (optionsTextarea) optionsTextarea.classList.add('is-invalid');
+                    return;
+                }
+
+                options = raw;
+                if (optionsTextarea) optionsTextarea.classList.remove('is-invalid');
+            } else if (optionsTextarea) {
+                optionsTextarea.classList.remove('is-invalid');
+            }
+
+            const field = normalizeCustomField({
+                id: `custom_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                label,
+                type,
+                required,
+                options
+            });
+
+            if (!field) return;
+
+            draftFormSchema.customFields.push(field);
+            renderFormBuilderList(draftFormSchema);
+            resetFormBuilderAddFieldForm();
+
+            if (labelInput) {
+                labelInput.focus();
+            }
+        }
+
+        function removeCustomField(fieldId) {
+            if (!draftFormSchema) return;
+            draftFormSchema.customFields = draftFormSchema.customFields.filter(field => field.id !== fieldId);
+            renderFormBuilderList(draftFormSchema);
+        }
+
+        function handleFormBuilderSave() {
+            if (!draftFormSchema) {
+                draftFormSchema = cloneFormSchema(activeFormSchema);
+            }
+
+            applyFormSchemaToUI(draftFormSchema);
+
+            const modalEl = document.getElementById('formBuilderModal');
+            if (modalEl) {
+                const modalInstance = bootstrap.Modal.getInstance(modalEl) || bootstrap.Modal.getOrCreateInstance(modalEl);
+                modalInstance.hide();
+            }
+        }
+
+        function initializeRegistrationFormBuilder() {
+            if (registrationFormBuilderInitialized) return;
+            registrationFormBuilderInitialized = true;
+
+            const openBtn = document.getElementById('openFormBuilderBtn');
+            if (openBtn) {
+                openBtn.addEventListener('click', openFormBuilderModal);
+            }
+
+            const typeSelect = document.getElementById('formBuilderFieldType');
+            if (typeSelect) {
+                typeSelect.addEventListener('change', event => handleFormBuilderTypeChange(event.target.value));
+            }
+
+            const addFieldForm = document.getElementById('formBuilderAddFieldForm');
+            if (addFieldForm) {
+                addFieldForm.addEventListener('submit', handleFormBuilderAddField);
+            }
+
+            const fieldsList = document.getElementById('formBuilderFieldsList');
+            if (fieldsList) {
+                fieldsList.addEventListener('click', event => {
+                    const removeBtn = event.target.closest('[data-remove-field]');
+                    if (!removeBtn) return;
+                    const fieldId = removeBtn.getAttribute('data-remove-field');
+                    removeCustomField(fieldId);
+                });
+            }
+
+            const saveBtn = document.getElementById('formBuilderSaveBtn');
+            if (saveBtn) {
+                saveBtn.addEventListener('click', handleFormBuilderSave);
+            }
+
+            const modalEl = document.getElementById('formBuilderModal');
+            if (modalEl) {
+                modalEl.addEventListener('hidden.bs.modal', () => {
+                    draftFormSchema = null;
+                    resetFormBuilderAddFieldForm();
+                });
+            }
+
+            const hiddenInput = document.getElementById('eventFormSchema');
+            if (hiddenInput && hiddenInput.value) {
+                activeFormSchema = parseFormSchemaValue(hiddenInput.value);
+            }
+
+            applyFormSchemaToUI(activeFormSchema);
+            handleFormBuilderTypeChange('text');
+        }
+
+        function resetEventFormBuilder() {
+            applyFormSchemaToUI(getDefaultFormSchema());
+        }
+
+        // Load members data
+        function loadMembersData() {
+            const clubData = getCurrentClubData();
+            
+            // Pending registrations from public form
+            loadPendingRegistrationsUI();
+
+            // Update executive members
+            const executiveGrid = document.getElementById('executiveMembersGrid');
+            if (executiveGrid) {
+                executiveGrid.innerHTML = clubData.executives.map(exec => `
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card h-100 member-card">
+                            <div class="card-body text-center">
+                                <div class="member-avatar mb-3">${getInitials(exec.name)}</div>
+                                <h6 class="card-title">${exec.name}</h6>
+                                <p class="card-text small text-muted mb-1">${exec.role}</p>
+                                <p class="card-text small mb-2">${exec.department} - ${exec.year} Year</p>
+                                <div class="d-flex justify-content-center gap-2">
+                                    <button class="btn btn-sm btn-outline-primary" onclick="viewMember('${exec.id}')">View</button>
+                                    <button class="btn btn-sm btn-outline-success" onclick="editMember('${exec.id}')">Edit</button>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="deleteMember('${exec.id}')">Remove</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            // Update members table
+            const membersTableBody = document.getElementById('membersTableBody');
+            if (membersTableBody) {
+                membersTableBody.innerHTML = clubData.members.map(member => `
+                    <tr>
+                        <td>
+                            <div class="member-photo-small-container">
+                                <div class="member-avatar-small">${getInitials(member.name)}</div>
+                            </div>
+                        </td>
+                        <td>${member.id}</td>
+                        <td>${member.name}</td>
+                        <td>${member.department}</td>
+                        <td>${member.year}</td>
+                        <td>${member.role}</td>
+                        <td><span class="badge bg-${member.status === 'Active' ? 'success' : member.status === 'Pending' ? 'warning' : 'secondary'}">${member.status}</span></td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <button class="btn btn-outline-primary" onclick="viewMember('${member.id}')">View</button>
+                                <button class="btn btn-outline-success" onclick="editMember('${member.id}')">Edit</button>
+                                <button class="btn btn-outline-danger" onclick="deleteMember('${member.id}')">Remove</button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+            
+            // Update recent members
+            const recentMembersTable = document.getElementById('recentMembersTable');
+            if (recentMembersTable) {
+                const recentMembers = clubData.members.slice(0, 3);
+                recentMembersTable.innerHTML = recentMembers.map(member => `
+                    <tr>
+                        <td>${member.name}</td>
+                        <td>${member.department}</td>
+                        <td>${member.year}</td>
+                        <td>${member.joinDate}</td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary action-btn" onclick="viewMember('${member.id}')">View</button>
+                            <button class="btn btn-sm btn-outline-success action-btn" onclick="editMember('${member.id}')">Edit</button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        }
+        
+        // Load events data
+        function loadEventsData() {
+            const clubData = getCurrentClubData();
+            const eventsContainer = document.getElementById('eventsContainer');
+            
+            if (eventsContainer) {
+                eventsContainer.innerHTML = clubData.events.map(event => {
+                    const statusClass = {
+                        'upcoming': 'bg-success',
+                        'ongoing': 'bg-info', 
+                        'completed': 'bg-secondary'
+                    }[event.status] || 'bg-secondary';
+                    
+                    const statusText = {
+                        'upcoming': 'Upcoming',
+                        'ongoing': 'Ongoing',
+                        'completed': 'Completed'
+                    }[event.status] || 'Completed';
+                    
+                    const audienceLabel = formatAudience(event.audience);
+                    const schema = parseFormSchemaValue(event.formSchema || event.registrationForm || event.registrationSchema);
+                    const fieldsCount = collectAllFormFields(schema).length;
+
+                    return `
+                        <div class="col-md-6 col-lg-4 mb-4">
+                            <div class="club-card h-100">
+                                <div class="club-card-header d-flex justify-content-between align-items-center">
+                                    <span>${event.title}</span>
+                                    <div>
+                                        <span class="badge ${statusClass} me-1">${statusText}</span>
+                                        <span class="publish-toggle" onclick="toggleEventPublish(${event.id})" title="${event.published ? 'Published' : 'Not Published'}">
+                                            <i class="bi ${event.published ? 'bi-eye text-success' : 'bi-eye-slash text-secondary'}"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="club-card-body">
+                                    <div class="event-photo-container mb-3 position-relative">
+                                        <div class="event-placeholder bg-light d-flex align-items-center justify-content-center rounded" style="height: 180px;">
+                                            <i class="bi bi-calendar-event text-muted" style="font-size: 3rem;"></i>
+                                        </div>
+                                    </div>
+                                    <p class="small">${event.description}</p>
+                                    <p><strong>Date:</strong> ${formatDate(event.date)}</p>
+                                    <p><strong>Time:</strong> ${formatEventTimeRange(event.startTime, event.endTime, event.time)}</p>
+                                    <p><strong>Venue:</strong> ${event.venue}</p>
+                                    <p><strong>Who can participate:</strong> ${audienceLabel}</p>
+                                    <p><strong>Participants:</strong> ${event.participants} ${event.status === 'completed' ? 'attended' : 'registered'}</p>
+                                    <p><strong>Form fields:</strong> ${fieldsCount}</p>
+                                    <div class="d-flex flex-wrap gap-2 mt-3">
+                                        <button class="btn btn-sm btn-outline-primary flex-fill" onclick="viewEvent(${event.id})">View Details</button>
+                                        <button class="btn btn-sm btn-outline-success flex-fill" onclick="editEvent(${event.id})">Edit</button>
+                                        <button class="btn btn-sm btn-outline-danger flex-fill" onclick="deleteEvent(${event.id})">Delete</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function loadPendingRegistrationsUI() {
+            const card = document.getElementById('pendingRegistrationsCard');
+            if (!card) return;
+
+            const helper = window.__getPendingRegistrationsForClub;
+            const list = helper ? helper(currentClubId) : [];
+
+            if (!list.length) {
+                card.innerHTML = '<p class="text-muted mb-0 small">No pending registrations.</p>';
+                return;
+            }
+
+            const rows = list.map(reg => {
+                const when = reg.submittedAt ? new Date(reg.submittedAt).toLocaleString() : '';
+                return `
+                    <div class="border rounded p-2 mb-2">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <div>
+                                <strong>${reg.name}</strong>
+                                <div class="small text-muted">${reg.department} • Year: ${reg.year} • Role: ${reg.role}</div>
+                                ${reg.email ? `<div class="small text-muted">Email: ${reg.email}</div>` : ''}
+                                ${reg.phone ? `<div class="small text-muted">Phone: ${reg.phone}</div>` : ''}
+                            </div>
+                            <div class="text-end">
+                                <small class="text-muted d-block">Submitted: ${when}</small>
+                                <div class="btn-group btn-group-sm mt-1">
+                                    <button class="btn btn-success" onclick="approvePendingRegistration('${reg.id}')">Approve</button>
+                                    <button class="btn btn-outline-danger" onclick="rejectPendingRegistration('${reg.id}')">Reject</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            card.innerHTML = rows;
+        }
+
+        function approvePendingRegistration(regId) {
+            const helper = window.__getPendingRegistrationsForClub;
+            if (!helper) return;
+            const pendingList = helper(currentClubId) || [];
+            const reg = pendingList.find(r => r.id === regId);
+            if (!reg) return;
+
+            const clubData = getCurrentClubData();
+            const newMemberId = generateMemberId(clubData);
+            clubData.members.push({
+                id: newMemberId,
+                name: reg.name,
+                email: reg.email,
+                phone: reg.phone,
+                department: reg.department,
+                year: reg.year,
+                role: reg.role || 'Member',
+                status: 'Active',
+                joinDate: new Date().toISOString().slice(0, 10)
+            });
+
+            saveClubData(currentClubId, clubData);
+            if (window.__consumeRegistration) {
+                window.__consumeRegistration(currentClubId, regId);
+            }
+
+            loadMembersData();
+            notifyDataChanged();
+        }
+
+        function rejectPendingRegistration(regId) {
+            if (!window.__consumeRegistration) return;
+            window.__consumeRegistration(currentClubId, regId);
+            loadPendingRegistrationsUI();
+            notifyDataChanged();
+        }
+        
+        // Load announcements data
+        function loadAnnouncementsData() {
+            const clubData = getCurrentClubData();
+            const announcementsContainer = document.getElementById('announcementsContainer');
+            
+            if (announcementsContainer) {
+                announcementsContainer.innerHTML = clubData.announcements.map(announcement => {
+                    const isActive = announcement.status === 'Active';
+                    return `
+                        <div class="club-card mt-3" data-announcement-id="${announcement.id}">
+                            <div class="club-card-body">
+                                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                                    <h5>${announcement.title}</h5>
+                                    <div>
+                                        <span class="badge ${isActive ? 'bg-success' : 'bg-secondary'} me-1">${announcement.status}</span>
+                                        <span class="publish-toggle" onclick="toggleAnnouncementPublish(${announcement.id})" title="${announcement.published ? 'Published' : 'Not Published'}">
+                                            <i class="bi ${announcement.published ? 'bi-eye text-success' : 'bi-eye-slash text-secondary'}"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                                <p class="mb-2 announcement-content">${announcement.content}</p>
+                                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                    <small class="text-muted">Posted: ${formatDate(announcement.startDate)} | Expires: ${formatDate(announcement.endDate)}</small>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <button class="btn btn-sm btn-outline-success" onclick="editAnnouncement(${announcement.id})">Edit</button>
+                                        <button class="btn btn-sm btn-outline-danger" onclick="deleteAnnouncement(${announcement.id})">Delete</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+        
+        // Load gallery data
+        function loadGalleryData() {
+            const clubData = getCurrentClubData();
+            const galleryContainer = document.getElementById('galleryContainer');
+            
+            if (galleryContainer) {
+                galleryContainer.innerHTML = clubData.gallery.map(item => `
+                    <div class="col-md-6 col-lg-4 mb-4" data-category="${item.category}">
+                        <div class="card h-100">
+                            <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                                <i class="bi bi-image text-muted" style="font-size: 3rem;"></i>
+                            </div>
+                            <div class="card-body">
+                                <h6 class="card-title">${item.title}</h6>
+                                <p class="card-text small text-muted">${item.description}</p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <small class="text-muted">${formatDate(item.date)}</small>
+                                    <div class="btn-group btn-group-sm">
+                                        <span class="publish-toggle me-2" onclick="toggleGalleryPublish(${item.id})" title="${item.published ? 'Published' : 'Not Published'}">
+                                            <i class="bi ${item.published ? 'bi-eye text-success' : 'bi-eye-slash text-secondary'}"></i>
+                                        </span>
+                                        <button class="btn btn-outline-primary" onclick="editGalleryItem(${item.id})">Edit</button>
+                                        <button class="btn btn-outline-danger" onclick="deleteGalleryItem(${item.id})">Delete</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+        
+        // Helper functions
+        function getInitials(name) {
+            return name.split(' ').map(n => n[0]).join('').toUpperCase();
+        }
+        
+        function formatDate(dateString) {
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString(undefined, options);
+        }
+        
+        function formatAudience(audience) {
+            switch (audience) {
+                case 'kec_only': return 'Only KEC Students';
+                case 'outside_only': return 'Only Non-KEC Students';
+                case 'both': return 'KEC & External Students';
+                default: return 'All students';
+            }
+        }
+
+        function formatEventTimeRange(startTime, endTime, fallback) {
+            if (startTime && endTime) {
+                return `${startTime} - ${endTime}`;
+            }
+            if (startTime) {
+                return startTime;
+            }
+            if (fallback) {
+                return fallback;
+            }
+            return '-';
+        }
+        
+        // Toggle publish functions
+        function toggleEventPublish(eventId) {
+            const clubData = getCurrentClubData();
+            const event = clubData.events.find(e => e.id === eventId);
+            if (event) {
+                event.published = !event.published;
+                saveClubData(currentClubId, clubData);
+                updatePublicData();
+                loadEventsData();
+                updatePublishedCount();
+            }
+        }
+        
+        function toggleAnnouncementPublish(announcementId) {
+            const clubData = getCurrentClubData();
+            const announcement = clubData.announcements.find(a => a.id === announcementId);
+            if (announcement) {
+                announcement.published = !announcement.published;
+                saveClubData(currentClubId, clubData);
+                updatePublicData();
+                loadAnnouncementsData();
+                updatePublishedCount();
+            }
+        }
+        
+        function toggleGalleryPublish(itemId) {
+            const clubData = getCurrentClubData();
+            const item = clubData.gallery.find(g => g.id === itemId);
+            if (item) {
+                item.published = !item.published;
+                saveClubData(currentClubId, clubData);
+                updatePublicData();
+                loadGalleryData();
+                updatePublishedCount();
+            }
+        }
+        
+        function toggleClubPublish() {
+            const clubData = getCurrentClubData();
+            clubData.published = !clubData.published;
+            saveClubData(currentClubId, clubData);
+            updatePublicData();
+            updatePublishedCount();
+        }
+        
+        // Member management functions
+        function viewMember(memberId) {
+            const clubData = getCurrentClubData();
+            const member = clubData.members.find(m => m.id === memberId);
+            
+            if (member) {
+                document.getElementById('viewMemberId').textContent = member.id;
+                document.getElementById('viewMemberName').textContent = member.name;
+                document.getElementById('viewMemberDepartment').textContent = member.department;
+                document.getElementById('viewMemberYear').textContent = member.year;
+                document.getElementById('viewMemberRole').textContent = member.role;
+                document.getElementById('viewMemberStatus').textContent = member.status;
+                document.getElementById('viewMemberEmail').textContent = member.email || '-';
+                document.getElementById('viewMemberPhone').textContent = member.phone || '-';
+                document.getElementById('viewMemberJoinedDate').textContent = member.joinDate || '-';
+                
+                // Set edit button data
+                document.getElementById('editFromViewBtn').setAttribute('data-member-id', memberId);
+                
+                const modal = new bootstrap.Modal(document.getElementById('viewMemberModal'));
+                modal.show();
+            }
+        }
+        
+        function editMember(memberId) {
+            const clubData = getCurrentClubData();
+            const member = clubData.members.find(m => m.id === memberId);
+            
+            if (member) {
+                document.getElementById('editMemberId').value = member.id;
+                document.getElementById('editMemberName').value = member.name;
+                document.getElementById('editMemberDepartment').value = member.department;
+                document.getElementById('editMemberYear').value = member.year;
+                document.getElementById('editMemberRole').value = member.role;
+                document.getElementById('editMemberStatus').value = member.status;
+                document.getElementById('editMemberEmail').value = member.email || '';
+                document.getElementById('editMemberPhone').value = member.phone || '';
+                
+                const modal = new bootstrap.Modal(document.getElementById('editMemberModal'));
+                modal.show();
+            }
+        }
+        
+        function deleteMember(memberId) {
+            pendingDelete = { type: 'member', id: memberId };
+            document.getElementById('confirmDeleteMessage').textContent = 'Are you sure you want to delete this member? This action cannot be undone.';
+            const modal = new bootstrap.Modal(document.getElementById('confirmDeleteModal'));
+            modal.show();
+        }
+        
+        // Event management
+        function viewEvent(eventId) {
+            const clubData = getCurrentClubData();
+            const event = clubData.events.find(e => e.id === eventId);
+            if (event) {
+                const schema = parseFormSchemaValue(event.formSchema || event.registrationForm || event.registrationSchema);
+                const fields = collectAllFormFields(schema);
+                const formLines = fields.length
+                    ? fields.map(field => {
+                        const details = [getFieldTypeLabel(field.type)];
+                        if (field.required) details.push('Required');
+                        if (field.options && field.options.length) {
+                            details.push(`Options: ${field.options.join(', ')}`);
+                        }
+                        return `• ${field.label} (${details.join(' • ')})`;
+                    }).join('\n')
+                    : '• No registration fields configured yet.';
+
+                alert(`Event: ${event.title}\n\nDescription: ${event.description}\nDate: ${formatDate(event.date)}\nTime: ${formatEventTimeRange(event.startTime, event.endTime, event.time)}\nVenue: ${event.venue}\nParticipants: ${event.participants}\n\nRegistration Form Fields:\n${formLines}`);
+            }
+        }
+        
+        function editEvent(eventId) {
+            const clubData = getCurrentClubData();
+            const event = clubData.events.find(e => e.id === eventId);
+            
+            if (event) {
+                document.getElementById('eventTitle').value = event.title;
+                document.getElementById('eventDescription').value = event.description;
+                document.getElementById('eventDate').value = event.date;
+                document.getElementById('eventStartTime').value = event.startTime || '';
+                document.getElementById('eventEndTime').value = event.endTime || '';
+                document.getElementById('eventAudience').value = event.audience || 'both';
+                document.getElementById('eventVenue').value = event.venue;
+                document.getElementById('eventParticipants').value = event.participants;
+                document.getElementById('publishEvent').checked = event.published;
+                applyFormSchemaToUI(parseFormSchemaValue(event.formSchema || event.registrationForm || event.registrationSchema));
+                
+                // Set editing ID
+                document.getElementById('addEventModalLabel').textContent = 'Edit Event';
+                document.getElementById('saveEventBtn').textContent = 'Update Event';
+                document.getElementById('addEventModal').setAttribute('data-editing-id', eventId);
+                
+                const modal = new bootstrap.Modal(document.getElementById('addEventModal'));
+                modal.show();
+            }
+        }
+        
+        function deleteEvent(eventId) {
+            pendingDelete = { type: 'event', id: eventId };
+            document.getElementById('confirmDeleteMessage').textContent = 'Are you sure you want to delete this event? This action cannot be undone.';
+            const modal = new bootstrap.Modal(document.getElementById('confirmDeleteModal'));
+            modal.show();
+        }
+        
+        // Announcement management
+        function editAnnouncement(announcementId) {
+            const clubData = getCurrentClubData();
+            const announcement = clubData.announcements.find(a => a.id == announcementId);
+            
+            if (announcement) {
+                document.getElementById('announcementEditingId').value = announcement.id;
+                document.getElementById('announcementTitle').value = announcement.title;
+                document.getElementById('announcementContent').value = announcement.content;
+                document.getElementById('announcementStart').value = announcement.startDate;
+                document.getElementById('announcementEnd').value = announcement.endDate;
+                document.getElementById('publishAnnouncement').checked = announcement.published;
+                document.getElementById('publishAnnouncementBtn').textContent = 'Update Announcement';
+                document.getElementById('announcementModalLabel').textContent = 'Edit Announcement';
+                
+                const modal = new bootstrap.Modal(document.getElementById('announcementModal'));
+                modal.show();
+            }
+        }
+        
+        function deleteAnnouncement(announcementId) {
+            pendingDelete = { type: 'announcement', id: announcementId };
+            document.getElementById('confirmDeleteMessage').textContent = 'Are you sure you want to delete this announcement? This action cannot be undone.';
+            const modal = new bootstrap.Modal(document.getElementById('confirmDeleteModal'));
+            modal.show();
+        }
+        
+        // Gallery management
+        function editGalleryItem(itemId) {
+            const clubData = getCurrentClubData();
+            const item = clubData.gallery.find(g => g.id == itemId);
+            
+            if (item) {
+                document.getElementById('galleryEditingId').value = item.id;
+                document.getElementById('galleryTitle').value = item.title;
+                document.getElementById('galleryDescription').value = item.description;
+                document.getElementById('galleryCategory').value = item.category;
+                document.getElementById('galleryDate').value = item.date;
+                document.getElementById('publishGallery').checked = item.published;
+                document.getElementById('galleryModalLabel').textContent = 'Edit Gallery Item';
+                document.getElementById('saveGalleryBtn').innerHTML = '<i class="bi bi-save me-1"></i>Update Image';
+                
+                const modal = new bootstrap.Modal(document.getElementById('galleryModal'));
+                modal.show();
+            }
+        }
+        
+        function deleteGalleryItem(itemId) {
+            pendingDelete = { type: 'gallery', id: itemId };
+            document.getElementById('confirmDeleteMessage').textContent = 'Are you sure you want to delete this gallery item? This action cannot be undone.';
+            const modal = new bootstrap.Modal(document.getElementById('confirmDeleteModal'));
+            modal.show();
+        }
+        
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check authentication
+            if (!requireAuth()) {
+                return;
+            }
+            
+            superAdminDashboardEl = document.getElementById('superAdminDashboard');
+            coordinatorDashboardEl = document.getElementById('coordinatorDashboard');
+
+            const currentAdmin = getCurrentAdmin();
+            if (!currentAdmin) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            loggedInAdmin = currentAdmin;
+            // Update header with admin info
+            updateAdminHeader(currentAdmin);
+            
+            // Apply role-based access
+            applyRoleBasedAccess(currentAdmin);
+            
+            // Initialize club selector
+            initializeClubSelector();
+            
+            // Load initial club data
+            loadClubData(currentClubId);
+
+            // Set up event listeners
+            setupEventListeners();
+
+            // Initialize registration form builder once DOM is ready
+            initializeRegistrationFormBuilder();
+            
+            console.log("Admin panel loaded successfully for:", currentAdmin.name);
+        });
+        
+        function updateAdminHeader(admin) {
+            const welcomeSpan = document.querySelector('.admin-header span.me-3');
+            if (welcomeSpan) {
+                welcomeSpan.textContent = `Welcome, ${admin.name}`;
+            }
+        }
+        
+        function applyRoleBasedAccess(admin) {
+            const clubSelectorContainer = document.getElementById('clubSelectorContainer');
+            const ensureCoordinatorVisible = () => {
+                if (coordinatorDashboardEl) {
+                    coordinatorDashboardEl.classList.remove('d-none');
+                }
+            };
+
+            if (admin.role === 'sub_admin') {
+                if (clubSelectorContainer) {
+                    clubSelectorContainer.style.display = 'none';
+                }
+                if (superAdminDashboardEl) {
+                    superAdminDashboardEl.classList.add('d-none');
+                }
+                ensureCoordinatorVisible();
+
+                if (admin.club) {
+                    const clubMap = {
+                        'CSI Club': 'csi',
+                        'Rotaract Club': 'rotaract',
+                        'Cultural Club': 'cultural',
+                        'EEC Club': 'eec',
+                        'SDC Club': 'sdc',
+                        'Pasumaivanam Club': 'pasumaivanam',
+                        'KMC Club': 'kmc',
+                        'ISTE Club': 'iste',
+                        'CUG Club': 'cug',
+                        'CSEA Club': 'csea',
+                        'Photography Club': 'photography'
+                    };
+                    currentClubId = clubMap[admin.club] || 'csi';
+                    loadClubData(currentClubId);
+                }
+            } else if (admin.role === 'super_admin') {
+                if (clubSelectorContainer) {
+                    clubSelectorContainer.style.display = 'block';
+                }
+                if (superAdminDashboardEl) {
+                    superAdminDashboardEl.classList.remove('d-none');
+                }
+                ensureCoordinatorVisible();
+                loadSuperAdminOverview();
+            }
+        }
+        
+        function initializeClubSelector() {
+            const clubSelector = document.getElementById('clubSelector');
+            if (clubSelector) {
+                clubSelector.addEventListener('change', function(e) {
+                    const selectedClub = this.value;
+                    loadClubData(selectedClub);
+                });
+            }
+        }
+        
+        function setupEventListeners() {
+            // Club info form
+            const clubInfoForm = document.getElementById('clubInfoForm');
+            if (clubInfoForm) {
+                clubInfoForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    saveClubInfo();
+                });
+            }
+            
+            // Settings form
+            const settingsForm = document.getElementById('settingsForm');
+            if (settingsForm) {
+                settingsForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    saveSettings();
+                });
+            }
+            
+            // Add member form
+            const addMemberForm = document.getElementById('addMemberForm');
+            if (addMemberForm) {
+                document.getElementById('saveNewMemberBtn').addEventListener('click', function() {
+                    addNewMember();
+                });
+            }
+            
+            // Edit member form
+            document.getElementById('saveMemberBtn').addEventListener('click', function() {
+                saveMemberChanges();
+            });
+            
+            // Add event form
+            document.getElementById('saveEventBtn').addEventListener('click', function() {
+                saveEvent();
+            });
+            
+            // Announcement form
+            document.getElementById('publishAnnouncementBtn').addEventListener('click', function() {
+                saveAnnouncement();
+            });
+            
+            // Gallery form
+            document.getElementById('saveGalleryBtn').addEventListener('click', function() {
+                saveGalleryItem();
+            });
+            
+            // Confirm delete
+            document.getElementById('confirmDeleteBtn').addEventListener('click', function() {
+                confirmDelete();
+            });
+
+            // Super admin message form
+            const messageForm = document.getElementById('superAdminMessageForm');
+            if (messageForm) {
+                messageForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    sendSuperAdminMessage();
+                });
+            }
+
+            const refreshBtn = document.getElementById('superAdminRefreshBtn');
+            if (refreshBtn) {
+                refreshBtn.addEventListener('click', () => loadSuperAdminOverview());
+            }
+            
+            // Button click handlers
+            document.getElementById('addMemberBtn').addEventListener('click', function() {
+                const modal = new bootstrap.Modal(document.getElementById('addMemberModal'));
+                modal.show();
+            });
+            
+            document.getElementById('addExecutiveBtn').addEventListener('click', function() {
+                document.getElementById('newMemberRole').value = 'Executive';
+                const modal = new bootstrap.Modal(document.getElementById('addMemberModal'));
+                modal.show();
+            });
+            
+            document.getElementById('addEventBtn').addEventListener('click', function() {
+                document.getElementById('addEventModalLabel').textContent = 'Add New Event';
+                document.getElementById('saveEventBtn').textContent = 'Create Event';
+                document.getElementById('addEventModal').removeAttribute('data-editing-id');
+                document.getElementById('addEventForm').reset();
+                resetEventFormBuilder();
+                const modal = new bootstrap.Modal(document.getElementById('addEventModal'));
+                modal.show();
+            });
+            
+            document.getElementById('quickAddEventBtn').addEventListener('click', function() {
+                document.getElementById('addEventModalLabel').textContent = 'Add New Event';
+                document.getElementById('saveEventBtn').textContent = 'Create Event';
+                document.getElementById('addEventModal').removeAttribute('data-editing-id');
+                document.getElementById('addEventForm').reset();
+                resetEventFormBuilder();
+                const modal = new bootstrap.Modal(document.getElementById('addEventModal'));
+                modal.show();
+            });
+            
+            document.getElementById('createAnnouncementBtn').addEventListener('click', function() {
+                document.getElementById('announcementEditingId').value = '';
+                document.getElementById('announcementForm').reset();
+                document.getElementById('publishAnnouncementBtn').textContent = 'Publish Announcement';
+                document.getElementById('announcementModalLabel').textContent = 'Create New Announcement';
+                const modal = new bootstrap.Modal(document.getElementById('announcementModal'));
+                modal.show();
+            });
+            
+            document.getElementById('sendAnnouncementBtn').addEventListener('click', function() {
+                document.getElementById('announcementEditingId').value = '';
+                document.getElementById('announcementForm').reset();
+                document.getElementById('publishAnnouncementBtn').textContent = 'Publish Announcement';
+                document.getElementById('announcementModalLabel').textContent = 'Create New Announcement';
+                const modal = new bootstrap.Modal(document.getElementById('announcementModal'));
+                modal.show();
+            });
+            
+            document.getElementById('uploadGalleryBtn').addEventListener('click', function() {
+                document.getElementById('galleryEditingId').value = '';
+                document.getElementById('galleryForm').reset();
+                document.getElementById('galleryModalLabel').textContent = 'Upload Image';
+                document.getElementById('saveGalleryBtn').innerHTML = '<i class="bi bi-upload me-1"></i>Publish Image';
+                const modal = new bootstrap.Modal(document.getElementById('galleryModal'));
+                modal.show();
+            });
+            
+            document.getElementById('viewPublicPageBtn').addEventListener('click', function() {
+                viewPublicPage();
+            });
+            
+            document.getElementById('updateClubInfoBtn').addEventListener('click', function() {
+                switchToTab('#club-info');
+            });
+            
+            document.getElementById('resetSettingsBtn').addEventListener('click', function() {
+                resetSettings();
+            });
+            
+            // Event filter buttons
+            document.querySelectorAll('#events .btn-group .btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const filter = this.getAttribute('data-filter');
+                    filterEvents(filter);
+                });
+            });
+            
+            // Gallery filter buttons
+            document.querySelectorAll('#galleryFilterGroup .btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const filter = this.getAttribute('data-filter');
+                    filterGallery(filter);
+                });
+            });
+        }
+        
+        function switchToTab(tabId) {
+            const tabLink = document.querySelector(`.nav-pills .nav-link[href="${tabId}"]`);
+            if (tabLink) {
+                // Remove active class from all tabs and panes
+                document.querySelectorAll('.nav-pills .nav-link').forEach(item => {
+                    item.classList.remove('active');
+                });
+                document.querySelectorAll('.tab-pane').forEach(pane => {
+                    pane.classList.remove('show', 'active');
+                });
+                
+                // Add active class to target tab and pane
+                tabLink.classList.add('active');
+                const targetPane = document.querySelector(tabId);
+                if (targetPane) {
+                    targetPane.classList.add('show', 'active');
+                }
+            }
+        }
+        
+        function saveClubInfo() {
+            const clubData = getCurrentClubData();
+            
+            // Update club data with form values
+            clubData.name = document.getElementById('clubName').value;
+            clubData.description = document.getElementById('clubDescription').value;
+            clubData.email = document.getElementById('clubEmail').value;
+            clubData.facultyCoordinator = document.getElementById('facultyCoordinator').value;
+            clubData.studentCoordinator = document.getElementById('studentCoordinator').value;
+            clubData.published = document.getElementById('publishClubInfo').checked;
+            
+            // Save updated data
+            saveClubData(currentClubId, clubData);
+            updatePublicData();
+            
+            // Update UI
+            updateClubUI(clubData);
+            updatePublishedCount();
+            
+            alert('Club information saved successfully!');
+        }
+        
+        function addNewMember() {
+            const name = document.getElementById('newMemberName').value;
+            const department = document.getElementById('newMemberDepartment').value;
+            const year = document.getElementById('newMemberYear').value;
+            const role = document.getElementById('newMemberRole').value;
+            
+            if (!name || !department || !year || !role) {
+                alert('Please fill in all required fields');
+                return;
+            }
+            
+            const clubData = getCurrentClubData();
+            const memberId = generateMemberId(clubData);
+            
+            const newMember = {
+                id: memberId,
+                name: name,
+                department: department,
+                year: year,
+                role: role,
+                status: 'Active',
+                joinDate: new Date().toISOString().split('T')[0]
+            };
+            
+            clubData.members.push(newMember);
+            
+            // If executive, add to executives
+            if (role === 'Executive') {
+                clubData.executives.push({
+                    id: memberId,
+                    name: name,
+                    department: department,
+                    year: year,
+                    role: 'Executive'
+                });
+            }
+            
+            saveClubData(currentClubId, clubData);
+            loadMembersData();
+            
+            // Close modal and reset form
+            const modal = bootstrap.Modal.getInstance(document.getElementById('addMemberModal'));
+            modal.hide();
+            document.getElementById('addMemberForm').reset();
+            
+            alert('Member added successfully!');
+        }
+        
+        function saveMemberChanges() {
+            const memberId = document.getElementById('editMemberId').value;
+            const name = document.getElementById('editMemberName').value;
+            const department = document.getElementById('editMemberDepartment').value;
+            const year = document.getElementById('editMemberYear').value;
+            const role = document.getElementById('editMemberRole').value;
+            const status = document.getElementById('editMemberStatus').value;
+            const email = document.getElementById('editMemberEmail').value;
+            const phone = document.getElementById('editMemberPhone').value;
+            
+            if (!name || !department || !year || !role || !status) {
+                alert('Please fill in all required fields');
+                return;
+            }
+            
+            const clubData = getCurrentClubData();
+            const memberIndex = clubData.members.findIndex(m => m.id === memberId);
+            
+            if (memberIndex !== -1) {
+                // Update member
+                clubData.members[memberIndex] = {
+                    ...clubData.members[memberIndex],
+                    name: name,
+                    department: department,
+                    year: year,
+                    role: role,
+                    status: status,
+                    email: email,
+                    phone: phone
+                };
+                
+                // Update executives if needed
+                const execIndex = clubData.executives.findIndex(e => e.id === memberId);
+                if (role === 'Executive') {
+                    if (execIndex === -1) {
+                        // Add to executives
+                        clubData.executives.push({
+                            id: memberId,
+                            name: name,
+                            department: department,
+                            year: year,
+                            role: 'Executive'
+                        });
+                    } else {
+                        // Update executive
+                        clubData.executives[execIndex] = {
+                            ...clubData.executives[execIndex],
+                            name: name,
+                            department: department,
+                            year: year
+                        };
+                    }
+                } else if (execIndex !== -1) {
+                    // Remove from executives if role changed
+                    clubData.executives.splice(execIndex, 1);
+                }
+                
+                saveClubData(currentClubId, clubData);
+                loadMembersData();
+                
+                // Close modal
+                const modal = bootstrap.Modal.getInstance(document.getElementById('editMemberModal'));
+                modal.hide();
+                
+                alert('Member updated successfully!');
+            }
+        }
+        
+        function saveEvent() {
+            const editingId = document.getElementById('addEventModal').getAttribute('data-editing-id');
+            const title = document.getElementById('eventTitle').value;
+            const description = document.getElementById('eventDescription').value;
+            const date = document.getElementById('eventDate').value;
+            const startTime = document.getElementById('eventStartTime').value;
+            const endTime = document.getElementById('eventEndTime').value;
+            const venue = document.getElementById('eventVenue').value;
+            const participants = document.getElementById('eventParticipants').value;
+            const audience = document.getElementById('eventAudience').value;
+            const published = document.getElementById('publishEvent').checked;
+            const schemaInput = document.getElementById('eventFormSchema');
+            const formSchema = parseFormSchemaValue(schemaInput ? schemaInput.value : '');
+            const normalizedSchema = cloneFormSchema(formSchema);
+            const participantCount = parseInt(participants, 10);
+            
+            if (!title || !description || !date || !startTime || !endTime || !venue || !participants || !audience) {
+                alert('Please fill in all required fields');
+                return;
+            }
+
+            if (Number.isNaN(participantCount) || participantCount <= 0) {
+                alert('Enter a valid number for expected participants');
+                return;
+            }
+
+            if (!schemaHasFields(normalizedSchema)) {
+                alert('Please configure at least one registration form field before saving the event.');
+                return;
+            }
+            
+            const clubData = getCurrentClubData();
+            
+            if (editingId) {
+                // Update existing event
+                const eventIndex = clubData.events.findIndex(e => e.id == editingId);
+                if (eventIndex !== -1) {
+                    clubData.events[eventIndex] = {
+                        ...clubData.events[eventIndex],
+                        title: title,
+                        description: description,
+                        date: date,
+                        startTime: startTime,
+                        endTime: endTime,
+                        venue: venue,
+                        participants: participantCount,
+                        formSchema: normalizedSchema,
+                        registrationUrl: null,
+                        registrationLink: null,
+                        audience: audience,
+                        published: published
+                    };
+                }
+            } else {
+                // Create new event
+                const newId = Math.max(...clubData.events.map(e => e.id), 0) + 1;
+                const status = new Date(date) > new Date() ? 'upcoming' : 'completed';
+                
+                clubData.events.push({
+                    id: newId,
+                    title: title,
+                    description: description,
+                    date: date,
+                    startTime: startTime,
+                    endTime: endTime,
+                    venue: venue,
+                    participants: participantCount,
+                    formSchema: normalizedSchema,
+                    registrationUrl: null,
+                    audience: audience,
+                    status: status,
+                    published: published
+                });
+            }
+            
+            saveClubData(currentClubId, clubData);
+            updatePublicData();
+            loadEventsData();
+            updatePublishedCount();
+            
+            // Close modal and reset form
+            const modal = bootstrap.Modal.getInstance(document.getElementById('addEventModal'));
+            modal.hide();
+            document.getElementById('addEventForm').reset();
+            resetEventFormBuilder();
+            
+            alert(editingId ? 'Event updated successfully!' : 'Event created successfully!');
+        }
+        
+        function saveAnnouncement() {
+            const editingId = document.getElementById('announcementEditingId').value;
+            const title = document.getElementById('announcementTitle').value;
+            const content = document.getElementById('announcementContent').value;
+            const startDate = document.getElementById('announcementStart').value;
+            const endDate = document.getElementById('announcementEnd').value;
+            const published = document.getElementById('publishAnnouncement').checked;
+            
+            if (!title || !content || !startDate || !endDate) {
+                alert('Please fill in all required fields');
+                return;
+            }
+            
+            const clubData = getCurrentClubData();
+            
+            if (editingId) {
+                // Update existing announcement
+                const announcementIndex = clubData.announcements.findIndex(a => a.id == editingId);
+                if (announcementIndex !== -1) {
+                    clubData.announcements[announcementIndex] = {
+                        ...clubData.announcements[announcementIndex],
+                        title: title,
+                        content: content,
+                        startDate: startDate,
+                        endDate: endDate,
+                        status: startDate <= new Date().toISOString().slice(0,10) && endDate >= new Date().toISOString().slice(0,10) ? 'Active' : 'Expired',
+                        published: published
+                    };
+                }
+            } else {
+                // Create new announcement
+                const newId = Math.max(...clubData.announcements.map(a => a.id), 0) + 1;
+                clubData.announcements.push({
+                    id: newId,
+                    title: title,
+                    content: content,
+                    startDate: startDate,
+                    endDate: endDate,
+                    status: 'Active',
+                    published: published
+                });
+            }
+            
+            saveClubData(currentClubId, clubData);
+            updatePublicData();
+            loadAnnouncementsData();
+            updatePublishedCount();
+            
+            // Close modal and reset form
+            const modal = bootstrap.Modal.getInstance(document.getElementById('announcementModal'));
+            modal.hide();
+            document.getElementById('announcementForm').reset();
+            document.getElementById('announcementEditingId').value = '';
+            document.getElementById('publishAnnouncementBtn').textContent = 'Publish Announcement';
+            document.getElementById('announcementModalLabel').textContent = 'Create New Announcement';
+            
+            alert(editingId ? 'Announcement updated successfully!' : 'Announcement published successfully!');
+        }
+        
+        function saveGalleryItem() {
+            const editingId = document.getElementById('galleryEditingId').value;
+            const title = document.getElementById('galleryTitle').value;
+            const description = document.getElementById('galleryDescription').value;
+            const category = document.getElementById('galleryCategory').value;
+            const date = document.getElementById('galleryDate').value;
+            const published = document.getElementById('publishGallery').checked;
+            
+            if (!title || !category || !date) {
+                alert('Please fill in all required fields');
+                return;
+            }
+            
+            const clubData = getCurrentClubData();
+            
+            if (editingId) {
+                // Update existing gallery item
+                const galleryIndex = clubData.gallery.findIndex(g => g.id == editingId);
+                if (galleryIndex !== -1) {
+                    clubData.gallery[galleryIndex] = {
+                        ...clubData.gallery[galleryIndex],
+                        title: title,
+                        description: description,
+                        category: category,
+                        date: date,
+                        published: published
+                    };
+                }
+            } else {
+                // Create new gallery item
+                const newId = Math.max(...clubData.gallery.map(g => g.id), 0) + 1;
+                clubData.gallery.push({
+                    id: newId,
+                    title: title,
+                    description: description,
+                    category: category,
+                    date: date,
+                    published: published
+                });
+            }
+            
+            saveClubData(currentClubId, clubData);
+            updatePublicData();
+            loadGalleryData();
+            updatePublishedCount();
+            
+            // Close modal and reset form
+            const modal = bootstrap.Modal.getInstance(document.getElementById('galleryModal'));
+            modal.hide();
+            document.getElementById('galleryForm').reset();
+            
+            alert(editingId ? 'Gallery item updated successfully!' : 'Gallery item added successfully!');
+        }
+        
+        function confirmDelete() {
+            const clubData = getCurrentClubData();
+            
+            if (pendingDelete.type === 'member' && pendingDelete.id) {
+                clubData.members = clubData.members.filter(m => m.id !== pendingDelete.id);
+                clubData.executives = clubData.executives.filter(e => e.id !== pendingDelete.id);
+                saveClubData(currentClubId, clubData);
+                loadMembersData();
+            } else if (pendingDelete.type === 'event' && pendingDelete.id) {
+                clubData.events = clubData.events.filter(e => e.id != pendingDelete.id);
+                saveClubData(currentClubId, clubData);
+                updatePublicData();
+                loadEventsData();
+                updatePublishedCount();
+            } else if (pendingDelete.type === 'announcement' && pendingDelete.id) {
+                clubData.announcements = clubData.announcements.filter(a => a.id != pendingDelete.id);
+                saveClubData(currentClubId, clubData);
+                updatePublicData();
+                loadAnnouncementsData();
+                updatePublishedCount();
+            } else if (pendingDelete.type === 'gallery' && pendingDelete.id) {
+                clubData.gallery = clubData.gallery.filter(g => g.id != pendingDelete.id);
+                saveClubData(currentClubId, clubData);
+                updatePublicData();
+                loadGalleryData();
+                updatePublishedCount();
+            }
+            
+            // Close confirm modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById('confirmDeleteModal'));
+            modal.hide();
+            pendingDelete = { type: '', id: '' };
+        }
+
+        function getAllClubIds() {
+            return Object.keys(clubDataTemplates);
+        }
+
+        function loadSuperAdminOverview() {
+            if (!loggedInAdmin || loggedInAdmin.role !== 'super_admin') return;
+
+            if (!superAdminDashboardEl) {
+                superAdminDashboardEl = document.getElementById('superAdminDashboard');
+            }
+
+            const tableBody = document.getElementById('superAdminClubsTableBody');
+            const totalClubsEl = document.getElementById('totalClubsCount');
+            const totalMembersEl = document.getElementById('totalMembersAcrossClubs');
+            const upcomingEventsEl = document.getElementById('upcomingEventsAcrossClubs');
+            const pendingApprovalsEl = document.getElementById('pendingApprovalsAcrossClubs');
+            const pieCanvas = document.getElementById('clubsMembersPie');
+
+            if (!tableBody) return;
+
+            let totalMembers = 0;
+            let totalUpcomingEvents = 0;
+            let totalPendingMembers = 0;
+
+            const memberCountsByClub = [];
+
+            const rows = getAllClubIds().map(clubId => {
+                const data = initializeClubData(clubId);
+                const memberCount = data.members.length;
+                const upcoming = data.events.filter(evt => evt.status === 'upcoming').length;
+                const pendingMembers = data.members.filter(member => member.status === 'Pending').length;
+
+                let pendingRegistrations = 0;
+                if (window.__getPendingRegistrationsForClub) {
+                    try {
+                        const regs = window.__getPendingRegistrationsForClub(clubId) || [];
+                        pendingRegistrations = regs.length;
+                    } catch (_) {}
+                }
+
+                totalMembers += memberCount;
+                totalUpcomingEvents += upcoming;
+                totalPendingMembers += (pendingMembers + pendingRegistrations);
+
+                memberCountsByClub.push({
+                    name: data.name,
+                    count: memberCount
+                });
+
+                const publishedLabel = data.published
+                    ? '<span class="badge bg-success">Yes</span>'
+                    : '<span class="badge bg-secondary">No</span>';
+
+                return `
+                    <tr>
+                        <td class="fw-semibold">${data.name}</td>
+                        <td>${memberCount}</td>
+                        <td>${upcoming}</td>
+                        <td>${publishedLabel}</td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <button class="btn btn-outline-primary" onclick="openClubDashboardFromSuperAdmin('${clubId}')">
+                                    Open Club Dashboard
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            tableBody.innerHTML = rows || '<tr><td colspan="5" class="text-center text-muted">No clubs found.</td></tr>';
+
+            if (totalClubsEl) totalClubsEl.textContent = getAllClubIds().length;
+            if (totalMembersEl) totalMembersEl.textContent = totalMembers;
+            if (upcomingEventsEl) upcomingEventsEl.textContent = totalUpcomingEvents;
+            if (pendingApprovalsEl) pendingApprovalsEl.textContent = totalPendingMembers;
+
+            // Render pie chart for members by club
+            if (pieCanvas && memberCountsByClub.length && window.Chart) {
+                const ctx = pieCanvas.getContext('2d');
+                if (pieCanvas._membersChart) {
+                    pieCanvas._membersChart.destroy();
+                }
+                const labels = memberCountsByClub.map(c => c.name);
+                const dataValues = memberCountsByClub.map(c => c.count || 0);
+                pieCanvas._membersChart = new Chart(ctx, {
+                    type: 'pie',
+                    data: {
+                        labels,
+                        datasets: [{
+                            data: dataValues,
+                            backgroundColor: [
+                                '#0d6efd','#198754','#ffc107','#dc3545','#6f42c1',
+                                '#20c997','#fd7e14','#0dcaf0','#6610f2','#adb5bd','#1982c4'
+                            ]
+                        }]
+                    },
+                    options: {
+                        plugins: {
+                            legend: {
+                                display: true,
+                                position: 'bottom'
+                            }
+                        }
+                    }
+                });
+            }
+
+            if (superAdminDashboardEl) {
+                superAdminDashboardEl.classList.remove('d-none');
+            }
+        }
+
+        function openClubDashboardFromSuperAdmin(clubId) {
+            loadClubData(clubId);
+            switchToTab('#dashboard');
+            if (coordinatorDashboardEl) {
+                coordinatorDashboardEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        function notifyDataChanged() {
+            if (loggedInAdmin?.role === 'super_admin') {
+                loadSuperAdminOverview();
+            }
+        }
+        
+        function getClubMessagesKey(clubId) {
+            return `club_${clubId}_messages`;
+        }
+
+        function readClubMessages(clubId) {
+            try {
+                const raw = localStorage.getItem(getClubMessagesKey(clubId));
+                return raw ? JSON.parse(raw) : [];
+            } catch (_) {
+                return [];
+            }
+        }
+
+        function writeClubMessages(clubId, messages) {
+            localStorage.setItem(getClubMessagesKey(clubId), JSON.stringify(messages || []));
+        }
+
+        function sendSuperAdminMessage() {
+            const clubSelect = document.getElementById('superAdminMessageClub');
+            const subjectInput = document.getElementById('superAdminMessageSubject');
+            const bodyInput = document.getElementById('superAdminMessageBody');
+            const statusEl = document.getElementById('superAdminMessageStatus');
+            const mailLink = document.getElementById('superAdminMailLink');
+
+            if (!clubSelect || !subjectInput || !bodyInput) return;
+
+            const clubId = clubSelect.value;
+            const subject = subjectInput.value.trim();
+            const body = bodyInput.value.trim();
+
+            if (!clubId || !subject || !body) {
+                if (statusEl) statusEl.textContent = 'Please choose a club and fill subject and message.';
+                return;
+            }
+
+            const messages = readClubMessages(clubId);
+            messages.unshift({
+                id: Date.now().toString(),
+                subject,
+                body,
+                timestamp: new Date().toISOString()
+            });
+            writeClubMessages(clubId, messages);
+
+            if (statusEl) statusEl.textContent = 'Message sent to coordinator dashboard.';
+
+            // Prepare mailto link as optional email draft
+            if (mailLink) {
+                const clubData = initializeClubData(clubId);
+                const toEmail = clubData.email || '';
+                const mailSubject = encodeURIComponent(`[Clubs] ${subject}`);
+                const mailBody = encodeURIComponent(body);
+                mailLink.href = `mailto:${toEmail}?subject=${mailSubject}&body=${mailBody}`;
+            }
+
+            subjectInput.value = '';
+            bodyInput.value = '';
+        }
+        
+        function generateMemberId(clubData) {
+            const prefix = {
+                'csi': 'CSI',
+                'rotaract': 'RAC',
+                'cultural': 'CUL',
+                'eec': 'EEC',
+                'sdc': 'SDC',
+                'pasumaivanam': 'PAS',
+                'kmc': 'KMC',
+                'iste': 'IST',
+                'cug': 'CUG',
+                'csea': 'CSE',
+                'photography': 'PHO'
+            }[currentClubId] || 'CLB';
+            
+            const existingIds = clubData.members.map(m => m.id);
+            let newId;
+            let counter = 1;
+            
+            do {
+                newId = `${prefix}${counter.toString().padStart(3, '0')}`;
+                counter++;
+            } while (existingIds.includes(newId));
+            
+            return newId;
+        }
+        
+        function filterEvents(filter) {
+            const buttons = document.querySelectorAll('#events .btn-group .btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Implementation for event filtering would go here
+            console.log(`Filter events by: ${filter}`);
+        }
+        
+        function filterGallery(filter) {
+            const buttons = document.querySelectorAll('#galleryFilterGroup .btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Implementation for gallery filtering would go here
+            console.log(`Filter gallery by: ${filter}`);
+        }
+        
+        function viewPublicPage() {
+            // In a real application, this would open the public club page
+            // For now, we'll show an alert with the URL
+            const clubData = getCurrentClubData();
+            const publicUrl = `club-${currentClubId}.html`;
+            alert(`Public page for ${clubData.name} would be available at: ${publicUrl}\n\nThis page would be accessible without login and show all published content.`);
+            
+            // You can also open it in a new tab if the public page exists
+            // window.open(publicUrl, '_blank');
+        }
+        
+        function saveSettings() {
+            // Implementation for saving settings
+            alert('Settings saved successfully!');
+        }
+        
+        function resetSettings() {
+            if (confirm('Are you sure you want to reset all settings to default?')) {
+                document.getElementById('settingsForm').reset();
+                alert('Settings reset to default values!');
+            }
+        }
+
+        function loadCoordinatorMessages(clubId) {
+            const container = document.getElementById('coordinatorMessagesContainer');
+            if (!container) return;
+
+            const messages = readClubMessages(clubId);
+            if (!messages.length) {
+                container.innerHTML = '<p class="text-muted mb-0 small">No messages yet.</p>';
+                return;
+            }
+
+            container.innerHTML = messages.map(msg => {
+                const time = msg.timestamp ? new Date(msg.timestamp).toLocaleString() : '';
+                return `
+                    <div class="mb-2 p-2 border rounded bg-light">
+                        <div class="d-flex justify-content-between">
+                            <strong class="small">${msg.subject || 'Message'}</strong>
+                            <small class="text-muted">${time}</small>
+                        </div>
+                        <p class="mb-1 small">${msg.body || ''}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+    </script>
+</body>
+</html>

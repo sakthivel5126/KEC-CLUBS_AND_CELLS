@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>College Events</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="events-page">
+<main>
+  <nav class="navbar navbar-expand-lg navbar-dark bg-light shadow">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">
+        <img src="college-logo.jpg" alt="College Logo" width="40" height="40" class="me-2 rounded-circle" />
+        <span style="color: black;">Kongu Engineering College</span>
+      </a>
+      <div class="ms-auto d-flex align-items-center gap-2 flex-wrap">
+        <span id="authStatus" class="badge rounded-pill bg-secondary d-none">Not Signed In</span>
+        <button id="authButton" class="btn btn-outline-dark">Sign In</button>
+        <a href="index.html" class="btn btn-outline-dark">Home</a>
+        <a href="announcements.html" class="btn btn-outline-dark">Announcements</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="bg-light text-dark text-center py-4">
+    <div class="container">
+      <h1 class="fw-bold">College Events</h1>
+      <p class="mb-0">View upcoming events. Authorized coordinators can add new events.</p>
+    </div>
+  </header>
+
+  <section class="py-4 bg-white">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-12">
+          <div class="card shadow">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="card-title mb-0">Upcoming Events</h5>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-striped align-middle" id="eventsTable">
+                  <thead>
+                    <tr>
+                      <th scope="col">Club Name</th>
+                      <th scope="col">Event Name</th>
+                      <th scope="col">Description</th>
+                      <th scope="col">Date</th>
+                      <th scope="col">Time</th>
+                      <th scope="col">Registration Due</th>
+                      <th scope="col">Event Status</th>
+                      <th scope="col">Registration Status</th>
+                      <th scope="col">Who can participate</th>
+                      <th scope="col" class="text-center">Actions</th>
+                      <th scope="col">Registration</th>
+                    </tr>
+                  </thead>
+                  <tbody id="eventsTbody">
+                    <!-- rows injected by events.js -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+
+<!-- View Event Modal -->
+<div class="modal fade" id="viewEventModal" tabindex="-1" aria-labelledby="viewEventLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="viewEventLabel">Event Details</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <dl class="row">
+          <dt class="col-sm-4">Club</dt>
+          <dd class="col-sm-8" id="viewEventClub">-</dd>
+          <dt class="col-sm-4">Event</dt>
+          <dd class="col-sm-8" id="viewEventName">-</dd>
+          <dt class="col-sm-4">Description</dt>
+          <dd class="col-sm-8" id="viewEventDescription">-</dd>
+          <dt class="col-sm-4">Date</dt>
+          <dd class="col-sm-8" id="viewEventDate">-</dd>
+          <dt class="col-sm-4">Time</dt>
+          <dd class="col-sm-8" id="viewEventTime">-</dd>
+          <dt class="col-sm-4">Registration Due</dt>
+          <dd class="col-sm-8" id="viewEventRegDue">-</dd>
+          <dt class="col-sm-4">Statuses</dt>
+          <dd class="col-sm-8" id="viewEventStatuses">-</dd>
+          <dt class="col-sm-4">Who can participate</dt>
+          <dd class="col-sm-8" id="viewEventAudience">-</dd>
+          <dt class="col-sm-4">Registration Link</dt>
+          <dd class="col-sm-8" id="viewEventRegLink"><a href="#" target="_blank" rel="noopener">Open Form</a></dd>
+        </dl>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="bg-dark text-white text-center py-3">
+  <p class="mb-0">&copy; <span id="year"></span> Kongu Engineering College. Events</p>
+  </footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+
+<script src="events.js"></script>
+</body>
+</html>
+
+

@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KEC Clubs & Cells</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+
+  <style>
+    .hover-effect {
+      transition: transform 0.3s, box-shadow 0.3s;
+      cursor: pointer;
+    }
+    .hover-effect:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    }
+   
+    header {
+     
+      color: white;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.6);
+      position: relative;
+    }
+    header .overlay {
+     
+      padding: 100px 0;
+    }
+    .club-logo {
+      width: 120px;
+      height: 120px;
+      object-fit : cover;
+      border-radius: 50%;
+      margin : 0 auto 15px;
+      display : block;
+      border: 4px solid #fff;
+      box-shadow : 0 4px 8px rgba(0,0,0,0.2);
+    }
+    .card {
+      background: white;
+    }
+    .gallery-card {
+      transition: transform 0.3s, box-shadow 0.3s;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .gallery-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    }
+    .gallery-card img {
+      transition: transform 0.3s;
+    }
+    .gallery-card:hover img {
+      transform: scale(1.05);
+    }
+    .gallery-modal-img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+    }
+    .ticker-bar {
+      background: rgba(0, 0, 0, 0.85);
+      color: #fff;
+      font-size: 0.9rem;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .ticker-bar .ticker-inner {
+      display: inline-block;
+      padding-left: 100%;
+      animation: ticker-scroll 25s linear infinite;
+    }
+    @keyframes ticker-scroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+  </style>
+</head>
+<body class="home-page">
+
+<main>
+  <nav class="navbar navbar-expand-lg navbar-dark bg-light shadow">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="#">
+        <img src="college-logo.jpg" alt="College Logo" width="40" height="40" class="me-2 rounded-circle" />
+        <span id="collegeName" style="color: black;">Kongu Engineering College</span>
+      </a>
+      
+      <div class="d-flex ms-auto gap-2">
+        <a href="login.html" class="btn btn-light btn-outline-dark">Login</a>
+        <a href="events.html" class="btn btn-light btn-outline-dark">Events</a>
+        <a href="announcements.html" class="btn btn-light btn-outline-dark">Announcements</a>
+      </div>
+    </div> 
+  </nav>
+
+  <div id="homeTicker" class="ticker-bar d-none">
+    <div class="container">
+      <span id="homeTickerText" class="ticker-inner"></span>
+    </div>
+  </div>
+
+  <header class="bg-light text-dark text-center py-5">
+    <div class="overlay">
+      <div class="container">
+        <h1 class="display-4 fw-bold" id="collegeFullName">Kongu Engineering College</h1>
+        <p class="lead">Clubs & Activities</p>
+      </div>
+    </div>
+  </header>
+
+  <section class="py-5 bg-white">
+    <div class="container">
+      <h2 class="text-center fw-bold mb-4">Our Clubs & Cells</h2>
+      <div class="row g-4" id="clubsList">
+
+        <!-- Club 1: Rotaract Club -->
+        <div class="col-md-4 col-lg-4">
+          <div class="card shadow h-100 hover-effect" onclick="window.open('https://rotaract.kongu.edu/', '_blank')">
+            <img src="rotaractlogo.png" class="club-logo" alt="Rotaract Club Logo">
+            <div class="card-body text-center">
+              <h5 class="card-title fw-bold">Rotaract Club</h5>
+              <p class="card-text">Dedicated to community service, leadership, and social impact.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Club 2: Cultural & Music Club -->
+        <div class="col-md-4 col-lg-4">
+          <div class="card shadow h-100 hover-effect" onclick="window.open('https://enthusia.kongu.edu/', '_blank')">
+            <img src="culturalsclub.jpg" class="club-logo" alt="Cultural Club Logo">
+            <div class="card-body text-center">
+              <h5 class="card-title fw-bold">Cultural & Music Club</h5>
+              <p class="card-text">Celebrate creativity through dance, drama, and soulful music.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Club 3: EEC Club -->
+        <div class="col-md-4 col-lg-4">
+          <div class="card shadow h-100 hover-effect" onclick="window.open('https://eecc.kongu.edu/', '_blank')">
+            <img src="eeclogo.png" class="club-logo" alt="EEC Club Logo">
+            <div class="card-body text-center">
+              <h5 class="card-title fw-bold">EEC Club</h5>
+              <p class="card-text">Empowering students through entrepreneurship and innovation.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Club 4: Self Development Club -->
+        <div class="col-md-4 col-lg-4">
+          <div class="card shadow h-100 hover-effect" onclick="window.open('https://sdc.kongu.edu/History/history.html', '_blank')">
+            <img src="sdclogo.png" class="club-logo" alt="Self Development Club Logo">
+            <div class="card-body text-center">
+              <h5 class="card-title fw-bold">Self Development Club</h5>
+              <p class="card-text">Grow your skills, mindset, and personal potential with us.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Club 5: Pasumaivanam Club -->
+        <div class="col-md-4 col-lg-4">
+          <div class="card shadow h-100 hover-effect" onclick="window.open('pasumaivanam.html', '_blank')">
+            <img src="pasumaivanamlogo.jpg" class="club-logo" alt="Pasumaivanam Club Logo">
+            <div class="card-body text-center">
+              <h5 class="card-title fw-bold">Pasumaivanam Club</h5>
+              <p class="card-text">Engage in green initiatives, environmental projects, and sustainability.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Club 6: KMC Club -->
+        <div class="col-md-4 col-lg-4">
+          <div class="card shadow h-100 hover-effect" onclick="window.open('kmc.html', '_blank')">
+            <img src="kmslogo.jpg" class="club-logo" alt="KMS Club Logo">
+            <div class="card-body text-center">
+              <h5 class="card-title fw-bold">KMC Club</h5>
+              <p class="card-text">Innovate, collaborate, and explore knowledge management and skills.</p>
+            </div>
+          </div>
+        </div>
+
+       
+        <div class="col-md-4 col-lg-4">
+          <div class="card shadow h-100 hover-effect" onclick="window.open('csi.html', '_blank')">
+            <img src="csilogo.png" class="club-logo" alt="KMS Club Logo">
+            <div class="card-body text-center">
+              <h5 class="card-title fw-bold">CSI Club</h5>
+              <p class="card-text">Innovate, collaborate, and explore knowledge management and skills.</p>
+            </div>
+          </div>
+        </div>
+
+<div class="col-md-4 col-lg-4">
+          <div class="card shadow h-100 hover-effect" onclick="window.open('freelancers.html', '_blank')">
+            <img src="freelancers.jpg" class="club-logo" alt="freelancers Club Logo">
+            <div class="card-body text-center">
+              <h5 class="card-title fw-bold">Freelancers club</h5>
+              <p class="card-text">Engage in green initiatives, environmental projects, and sustainability.</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4 col-lg-4">
+          <div class="card shadow h-100 hover-effect" onclick="window.open('ccc.html', '_blank')">
+            <img src="ccc.jpg" class="club-logo" alt="ccc Club Logo">
+            <div class="card-body text-center">
+              <h5 class="card-title fw-bold">CCC club</h5>
+              <p class="card-text">Engage in green initiatives, environmental projects, and sustainability.</p>
+            </div>
+          </div>
+        </div>
+        <!-- Club 9: ISTE Club -->
+        <div class="col-md-4 col-lg-4">
+          <div class="card shadow h-100 hover-effect" onclick="window.open('https://kec-iste.vercel.app', '_blank')">
+            <img src="istelogo.jpg" class="club-logo" alt="ISTE Club Logo">
+            <div class="card-body text-center">
+              <h5 class="card-title fw-bold">ISTE Club</h5>
+              <p class="card-text">Empowering future engineers with tools to lead, innovate, and impact.</p>
+            </div>
+          </div>
+        </div>
+         <div class="col-md-4 col-lg-4">
+          <div class="card shadow h-100 hover-effect" onclick="window.open('cug.html', '_blank')">
+            <img src="cuglogo.jpg" class="club-logo" alt="ISTE Club Logo">
+            <div class="card-body text-center">
+              <h5 class="card-title fw-bold">CUG Club</h5>
+              <p class="card-text">Empowering future engineers with tools to lead, innovate, and impact.</p>
+            </div>
+          </div>
+        </div>
+         <div class="col-md-4 col-lg-4">
+          <div class="card shadow h-100 hover-effect" onclick="window.open('csea.html', '_blank')">
+            <img src="csealogo.jpg" class="club-logo" alt="ISTE Club Logo">
+            <div class="card-body text-center">
+              <h5 class="card-title fw-bold">CSEA</h5>
+              <p class="card-text">Empowering future engineers with tools to lead, innovate, and impact.</p>
+            </div>
+          </div>
+        </div>
+        
+
+        <!-- Club 10: Photography Club -->
+        <div class="col-md-4 col-lg-4">
+          <div class="card shadow h-100 hover-effect" onclick="window.open('photography.html', '_blank')">
+            <img src="photographylogo.jpg" class="club-logo" alt="Photography Club Logo">
+            <div class="card-body text-center">
+              <h5 class="card-title fw-bold">Photography Club</h5>
+              <p class="card-text">Capturing moments, mastering the art of visual storytelling.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  
+</main>
+
+
+<footer class="bg-dark text-white text-center py-3">
+  <p class="mb-0">&copy; <span id="year"></span> <span id="collegeNameFooter">Kongu Engineering College - Clubs and Cells</span>. All Rights Reserved.</p>
+</footer>
+
+<!-- Gallery Image Modal -->
+<div class="modal fade" id="galleryImageModal" tabindex="-1" aria-labelledby="galleryImageModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="galleryImageModalLabel">Gallery Image</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body text-center">
+        <img id="modalGalleryImage" src="" alt="Gallery Image" class="gallery-modal-img mb-3">
+        <h5 id="modalGalleryTitle"></h5>
+        <p id="modalGalleryDescription" class="text-muted"></p>
+        <small id="modalGalleryDate" class="text-muted"></small>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Announcement Popup Modal -->
+<div class="modal fade" id="homeAnnouncementModal" tabindex="-1" aria-labelledby="homeAnnouncementModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="homeAnnouncementModalLabel">Latest Announcement</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <h5 id="homeAnnTitle" class="mb-2"></h5>
+        <p id="homeAnnContent" class="mb-2"></p>
+        <p class="mb-1"><strong>Club:</strong> <span id="homeAnnClub"></span></p>
+        <p class="mb-0"><small><strong>Valid:</strong> <span id="homeAnnDates"></span></small></p>
+      </div>
+      <div class="modal-footer">
+        <a href="announcements.html" class="btn btn-outline-primary">View All Announcements</a>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Event Popup Modal -->
+<div class="modal fade" id="homeEventModal" tabindex="-1" aria-labelledby="homeEventModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="homeEventModalLabel">Upcoming Event</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p id="homeEventTagline" class="mb-1 fw-semibold text-primary"></p>
+        <h5 id="homeEventTitle" class="mb-2"></h5>
+        <p class="mb-1"><strong>Club:</strong> <span id="homeEventClub"></span></p>
+        <p class="mb-1"><strong>Date &amp; Time:</strong> <span id="homeEventDateTime"></span></p>
+        <p class="mb-1"><strong>Venue:</strong> <span id="homeEventVenue"></span></p>
+        <p id="homeEventDescription" class="mb-2"></p>
+        <a href="#" id="homeEventRegLink" class="btn btn-outline-primary btn-sm" target="_blank" rel="noopener">Registration Link</a>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="script .js"></script>
+
+<script>
+  document.getElementById("year").textContent = new Date().getFullYear();
+
+  // Gallery functionality
+  (function initializePublicGallery() {
+    // Load and render gallery on page load
+    renderPublicGallery();
+
+    // Filter buttons
+    const filterButtons = document.querySelectorAll('#galleryFilterGroup button');
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', function() {
+        filterButtons.forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        const filter = this.getAttribute('data-filter');
+        renderPublicGallery(filter);
+      });
+    });
+  })();
+
+  function getGalleryItems() {
+    const items = localStorage.getItem('gallery_items');
+    return items ? JSON.parse(items) : [];
+  }
+
+  function renderPublicGallery(filter = 'all') {
+    const container = document.getElementById('publicGalleryContainer');
+    if (!container) return;
+
+    const items = getGalleryItems();
+    let filteredItems = items;
+
+    if (filter !== 'all') {
+      filteredItems = items.filter(item => item.category === filter);
+    }
+
+    if (filteredItems.length === 0) {
+      container.innerHTML = '<div class="col-12"><p class="text-muted text-center">No images in gallery yet. Check back soon!</p></div>';
+      return;
+    }
+
+    container.innerHTML = filteredItems.map(item => `
+      <div class="col-md-4 col-lg-3 mb-4">
+        <div class="card gallery-card h-100 shadow-sm" onclick="openGalleryImageModal('${item.id}')">
+          <img src="${item.image}" class="card-img-top" alt="${item.title}" style="height: 250px; object-fit: cover;">
+          <div class="card-body">
+            <h6 class="card-title">${item.title}</h6>
+            <p class="card-text text-muted small">${item.description ? (item.description.length > 60 ? item.description.substring(0, 60) + '...' : item.description) : ''}</p>
+            <small class="text-muted">${formatDate(item.date)}</small>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function openGalleryImageModal(itemId) {
+    const items = getGalleryItems();
+    const item = items.find(i => i.id === itemId);
+    
+    if (!item) return;
+
+    const modal = document.getElementById('galleryImageModal');
+    const modalImage = document.getElementById('modalGalleryImage');
+    const modalTitle = document.getElementById('modalGalleryTitle');
+    const modalDescription = document.getElementById('modalGalleryDescription');
+    const modalDate = document.getElementById('modalGalleryDate');
+
+    if (modalImage) modalImage.src = item.image;
+    if (modalTitle) modalTitle.textContent = item.title;
+    if (modalDescription) {
+      modalDescription.textContent = item.description || '';
+      modalDescription.style.display = item.description ? 'block' : 'none';
+    }
+    if (modalDate) modalDate.textContent = formatDate(item.date);
+
+    if (typeof bootstrap !== 'undefined' && modal) {
+      const bsModal = bootstrap.Modal.getOrCreateInstance(modal);
+      bsModal.show();
+    }
+  }
+
+  function formatDate(dateString) {
+    if (!dateString) return '';
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  }
+
+  function loadPublicEvents() {
+    const events = [];
+
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key || !key.startsWith('public_')) continue;
+      try {
+        const data = JSON.parse(localStorage.getItem(key));
+        const clubName = data?.name || 'Club';
+        const items = Array.isArray(data?.events) ? data.events : [];
+        items.forEach(evt => {
+          if (!evt || evt.published === false) return;
+          const status = evt.status || evt.eventStatus || 'upcoming';
+          if (status === 'completed' || status === 'finished') return;
+          events.push({
+            clubName,
+            title: evt.title || evt.name,
+            description: evt.description,
+            date: evt.date || (evt.dateTime ? evt.dateTime.substring(0, 10) : ''),
+            startTime: evt.startTime || '',
+            endTime: evt.endTime || '',
+            venue: evt.venue || '',
+            registrationUrl: evt.registrationUrl || evt.registrationLink || ''
+          });
+        });
+      } catch (_) {
+        // ignore malformed entry
+      }
+    }
+
+    return events;
+  }
+
+  function formatTimeRange(start, end) {
+    if (start && end) return `${start} - ${end}`;
+    if (start) return start;
+    return '';
+  }
+
+  function maybeShowEventPopup() {
+    const items = loadPublicEvents();
+    if (!items.length) return;
+
+    items.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+    const next = items[0];
+
+    const taglineEl = document.getElementById('homeEventTagline');
+    const titleEl = document.getElementById('homeEventTitle');
+    const clubEl = document.getElementById('homeEventClub');
+    const dtEl = document.getElementById('homeEventDateTime');
+    const venueEl = document.getElementById('homeEventVenue');
+    const descEl = document.getElementById('homeEventDescription');
+    const regLinkEl = document.getElementById('homeEventRegLink');
+
+    if (taglineEl) taglineEl.textContent = `New upcoming event: ${next.title || 'Event'} from ${next.clubName || 'club'}`;
+    if (titleEl) titleEl.textContent = next.title || 'Event';
+    if (clubEl) clubEl.textContent = next.clubName || '';
+    if (dtEl) dtEl.textContent = `${formatDate(next.date)} ${formatTimeRange(next.startTime, next.endTime)}`.trim();
+    if (venueEl) venueEl.textContent = next.venue || '-';
+    if (descEl) descEl.textContent = next.description || '';
+    if (regLinkEl) {
+      if (next.registrationUrl) {
+        regLinkEl.href = next.registrationUrl;
+        regLinkEl.classList.remove('disabled');
+      } else {
+        regLinkEl.href = '#';
+        regLinkEl.classList.add('disabled');
+      }
+    }
+
+    const modalEl = document.getElementById('homeEventModal');
+    if (modalEl && typeof bootstrap !== 'undefined') {
+      const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+      modal.show();
+    }
+  }
+
+  function loadPublicAnnouncements() {
+    const announcements = [];
+    const today = new Date().toISOString().slice(0, 10);
+
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key || !key.startsWith('public_')) continue;
+      try {
+        const data = JSON.parse(localStorage.getItem(key));
+        const clubName = data?.name || 'Club';
+        const items = Array.isArray(data?.announcements) ? data.announcements : [];
+        items.forEach(a => {
+          if (!a || a.published === false) return;
+          const start = a.startDate || today;
+          const end = a.endDate || today;
+          if (start <= today && end >= today) {
+            announcements.push({
+              clubName,
+              title: a.title,
+              content: a.content,
+              startDate: start,
+              endDate: end
+            });
+          }
+        });
+      } catch (_) {
+        // ignore malformed entry
+      }
+    }
+
+    return announcements;
+  }
+
+  function maybeShowAnnouncementPopup() {
+    const items = loadPublicAnnouncements();
+    if (!items.length) return;
+
+    items.sort((a, b) => (b.startDate || '').localeCompare(a.startDate || ''));
+    const latest = items[0];
+
+    const titleEl = document.getElementById('homeAnnTitle');
+    const contentEl = document.getElementById('homeAnnContent');
+    const clubEl = document.getElementById('homeAnnClub');
+    const datesEl = document.getElementById('homeAnnDates');
+
+    if (titleEl) titleEl.textContent = latest.title || 'Announcement';
+    if (contentEl) contentEl.textContent = latest.content || '';
+    if (clubEl) clubEl.textContent = latest.clubName || '';
+    if (datesEl) datesEl.textContent = `${latest.startDate} to ${latest.endDate}`;
+  }
+
+  function buildHomeTickerMessages() {
+    const messages = [];
+    const events = loadPublicEvents();
+    const announcements = loadPublicAnnouncements();
+
+    events.forEach(evt => {
+      const title = evt.title || 'Event';
+      const club = evt.clubName || '';
+      const dateStr = formatDate(evt.date);
+      const timeStr = formatTimeRange(evt.startTime, evt.endTime);
+      messages.push(`Event: ${title} | Club: ${club} | On: ${dateStr} ${timeStr}`.trim());
+    });
+
+    announcements.forEach(a => {
+      const title = a.title || 'Announcement';
+      const club = a.clubName || '';
+      messages.push(`Announcement: ${title} | Club: ${club} | Valid: ${a.startDate} to ${a.endDate}`);
+    });
+
+    return messages;
+  }
+
+  function renderHomeTicker() {
+    const bar = document.getElementById('homeTicker');
+    const textEl = document.getElementById('homeTickerText');
+    if (!bar || !textEl) return;
+
+    const msgs = buildHomeTickerMessages();
+    if (!msgs.length) {
+      bar.classList.add('d-none');
+      return;
+    }
+
+    textEl.textContent = msgs.join('   •   ');
+    bar.classList.remove('d-none');
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    renderHomeTicker();
+  });
+</script>
+
+</body>
+</html>

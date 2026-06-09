@@ -1,0 +1,492 @@
+<html>
+
+<head>
+    <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+  <title>KEC Clubs Loginpage</title>
+    <style>
+   @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Boldonse&family=Cinzel+Decorative:wght@400;700;900&family=Foldit:wght@100..900&family=Lexend+Giga:wght@100..900&family=Oswald:wght@200..700&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Rubik+Glitch+Pop&display=swap');
+  
+body {
+  background: url('bg.jpg') no-repeat center center fixed;
+  background-size: cover;
+  background-attachment: fixed;
+}
+
+.footer {
+  background: #111827;
+  color: #d1d5db;
+  padding: 40px 20px 20px;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  margin-top: 50px;
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.4); /* top shadow */
+  position: relative;
+  z-index: 2; /* higher than bulb */
+  overflow: hidden; /* 👈 Prevents horizontal scroll */
+
+}
+
+.footer-vertical-text {
+  font-family: "Foldit", sans-serif;
+  font-optical-sizing: auto;
+  position: absolute;
+  top: 20px;
+  right: 10px;
+  writing-mode: vertical-rl; /* top to bottom */
+  text-orientation: mixed;
+  font-size: 50px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  color: rgba(255, 255, 255, 0.15); /* subtle color */
+  z-index: 1;
+  pointer-events: none;
+}
+
+
+
+.footer-container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  max-width: 1300px;
+  margin: auto;
+  gap: 30px;
+  text-align: left;
+}
+
+.footer-column {
+  /* background-color: green; */
+  padding: 10px;
+  text-align: left;
+}
+
+/* Custom column widths - balanced */
+.footer-col-1 {
+  flex: 1.2 1 400px;
+  max-width: 400px;
+}
+
+.footer-col-2 {
+  flex: 2 1 500px;
+  max-width: 500px;
+}
+
+.footer-col-3 {
+  flex: 1 1 300px;
+  max-width: 300px;
+}
+
+.footer-title {
+  color: #fbbf24;
+  font-size: 1.25rem;
+  margin-bottom: 16px;
+  font-weight: 600;
+  position: relative;
+}
+
+.footer-title::after {
+  content: "";
+  display: block;
+  width: 40px;
+  height: 3px;
+  background: #fbbf24;
+  margin-top: 6px;
+  border-radius: 2px;
+}
+
+.footer-links {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.footer-link::-webkit-scrollbar {
+  background: transparent;
+}
+
+.footer-link {
+  display: inline-block;
+  white-space: nowrap;
+  overflow-x: auto;
+  text-overflow: ellipsis;
+  color: #d1d5db;
+  text-decoration: none;
+  margin-bottom: 8px;
+  height: 17px;
+  font-size: 0.88rem;
+  transition: all 0.3s ease;
+  position: relative;
+  padding-left: 20px;
+  max-width: 100%;
+  text-align: left;
+}
+
+.footer-link::-webkit-scrollbar {
+  height: 4px;
+}
+
+.footer-link::-webkit-scrollbar-thumb {
+  border-radius: 10px;
+}
+
+.footer-link::before {
+  content: "→";
+  position: absolute;
+  left: -3px;
+  color: #fbbf24;
+  opacity: 0;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  transform: translateX(-5px);
+}
+
+.footer-link:hover {
+  color: #fbbf24;
+  transform: translateX(5px);
+}
+
+.footer-link:hover::before {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.admission-contact-info {
+  text-align: center;
+  width: 100%;
+  margin: 20px auto;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+
+.creator {
+  top: -10px;
+  height: 200px;
+  position: relative;
+  border-top: 1px solid #b0b5be;
+  display: flex;
+  /* flex-direction: column; */
+  align-items: center;
+  margin-top: 40px;
+  padding: 0;
+  text-align: center;
+  color: #9ca3af;
+  font-size: 0.875rem;
+  overflow: hidden;
+}
+
+.creator::before {
+  /* content: "Created by Aravindh S"; */
+  position: absolute;
+  top: 60%;
+  left: -1%;
+  font-size: 80px;
+  font-family: "Cinzel Decorative", serif;
+  color: rgba(181, 57, 57, 0.1);
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 0;
+  transition: all 0.4s ease-in-out;
+}
+
+/* .creator:hover::before {
+  top: 55%;
+  left: 1%;
+  color: rgba(181, 57, 57, 0.3);
+  text-shadow: 0 0 20px rgba(181, 57, 57, 0.4), 0 0 40px rgba(181, 57, 57, 0.2);
+} */
+
+.creator p {
+  margin: 1px 0;
+  width: 100%;
+  justify-content: space-between;
+}
+
+.rights-reserved{
+  font-size: 20px;
+  font-family: "Oswald", sans-serif;
+  font-optical-sizing: auto;
+}
+
+
+
+@media (max-width: 768px) {
+
+  .creator {
+    padding-top: 20px;
+    height: 200px;
+    gap: 10px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .creator::before {
+    top: 70%;
+    left: 0%;  
+    font-size: 30px;
+  }
+  
+  .footer-container {
+    flex-direction: column;
+    gap: 30px;
+  }
+
+  .footer-column,
+  .footer-col-1,
+  .footer-col-2,
+  .footer-col-3 {
+    min-width: 100%;
+    max-width: 100%;
+  }
+
+  .creator ul {
+    flex-direction: column;
+    gap: 8px;
+  }
+}
+
+.footer-globe {
+  position: absolute;
+  top: 0%;
+  right: 0%;
+  overflow: hidden;
+  transform: translateY(-50%);
+  width: 1000px;
+  height: 1000px;
+  background-image: url('../../../assets/images/kecglobe.png'); /* Update path if needed */
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  opacity: 0.02; /* Subtle watermark effect */
+  animation: spin 60s linear infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+
+@keyframes spin {
+  from {
+    transform: translateY(-50%) rotate(0deg);
+  }
+  to {
+    transform: translateY(-50%) rotate(360deg);
+  }
+}
+
+.created-by {
+  font-family: "Cinzel Decorative", serif;
+  letter-spacing: 0.5px;
+  margin-top: 10px;
+  text-align: center;
+  font-size: 17px;
+  text-shadow: 0 0 8px #00f7ff, 0 0 12px #00f7ff;
+  color: #d1d5db;
+  font-weight: 400;
+  cursor: pointer;
+  line-height: 1.5;
+}
+
+.created-by:hover {
+  text-decoration: underline;
+}
+
+
+.hover-jump-letter {
+  display: inline-block;
+  font-family: "Cinzel Decorative", serif;
+  transition: transform 0.3s ease-in-out, text-shadow 0.3s ease-in-out;
+  will-change: transform, text-shadow;
+}
+
+/* Smooth jump and glow on hover */
+.hover-jump-letter:hover {
+  transform: translate(8px, -15px) rotate(5deg);
+  text-shadow: 0 0 8px #00f7ff, 0 0 12px #00f7ff;
+}
+.lead{
+  font-weight: 100;
+
+}
+.login-container{
+            max-width: 400px;
+            width: 90%;
+            margin: 40px auto;
+            padding: 30px;
+            padding-top:60px ;
+            padding-bottom: 60px;
+            background-color: #ffffff86;
+            border-radius: 12px;
+            position: relative;
+}
+/* Classy Minimalist Border Button */
+.btn-classy-border {
+    background-color: transparent; 
+    color: #212529; /* Dark text color */
+    border: 2px solid #212529; /* Fine, distinct dark border */
+    padding: 10px 25px; 
+    font-weight: 500;
+    font-size: 1rem;
+    border-radius: 4px; 
+    transition: all 0.3s ease-in-out;
+    cursor: pointer;
+}
+
+/* Hover Effect: The background fills in, creating an 'unveil' effect */
+.btn-classy-border:hover {
+    background-color: #212529; /* Background fills to dark */
+    color: rgb(255, 255, 255); /* Text turns white for contrast */
+    border-color: #212529;
+}
+
+
+
+</style>
+</head>
+
+<body>
+    <!--header-->
+   <nav class="navbar navbar-expand-lg navbar-dark bg-light shadow">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="#">
+        <img src="college-logo.jpg" alt="College Logo" width="40" height="40" class="me-2 rounded-circle" />
+        <span id="collegeName" style="color: black;" >Kongu Engineering College</span>
+      </a>
+    </div> 
+  </nav>
+  <center><h1>WELCOME TO</h1></center><center><pre class="lead">KONGU ENGINEERING COLLEGE
+CLUBS AND CELLS
+  </pre></center>
+
+<!--login -->
+
+<div class="login-container">
+    <center><pre style="font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;font-size: medium;">Admin Login
+</pre></center>
+    <div id="loginAlert" class="alert d-none" role="alert"></div>
+    <form id="adminLoginForm">
+        <div class="mb-3">
+            <label for="inputEmail" class="form-label">Email address</label>
+            <input type="email" name="email" class="form-control" id="inputEmail" required>
+        </div>
+        <div class="mb-3">
+            <label for="inputPassword" class="form-label">Password</label>
+            <input type="password" name="password" class="form-control" id="inputPassword" required>
+        </div>
+        <center><button type="submit" class="btn btn-classy-border w-100 mt-2">Login</button></center>
+    </form>
+</div>
+<script src="auth.js"></script>
+<!--coresal-->
+ 
+<!-- footer-->
+    <footer class="footer">
+        <div class="footer-vertical-text">KONGU ENGINEERING COLLEGE</div>
+        <div class="footer-container">
+            <div class="footer-column">
+                <h3 class="footer-title">Quick Links</h3>
+                <ul class="footer-links">
+                    <li><a class="footer-link" href="/nirfpage" data-discover="true">NIRF</a></li>
+                    <li><a class="footer-link" href="/ariia" data-discover="true">ARIIA Reports</a></li>
+                    <li><a href="/static/media/Mandatory Disclosure 29.7.2025.670f248e55fda578abff.pdf"
+                            class="footer-link" target="_blank" rel="noopener noreferrer">Mandatory Disclosure</a></li>
+                    <li><a href="/static/media/KEC_OrganizationStructure.675fe3d69339b3ef27a4.pdf" class="footer-link"
+                            target="_blank" rel="noopener noreferrer">Organization Structure</a></li>
+                    <li><a class="footer-link" href="/strategicplan" data-discover="true">Strategic Plan</a></li>
+                    <li><a href="http://rnd.kongu.edu/patents.php" class="footer-link" target="_blank"
+                            rel="noopener noreferrer">Patents</a></li>
+                    <li><a class="footer-link" href="/student-centric-activities" data-discover="true">Student Centric
+                            Activities</a></li>
+                    <li><a class="footer-link" href="/kongucrs" data-discover="true">Kongu CRS</a></li>
+                    <li><a class="footer-link" href="https://kongu.ac.in/webalbum" data-discover="true">KEC Web Album</a></li>
+                    <li><a href="/static/media/KECCodeofConductHandbook.e3e99ca7b536eb327ec6.pdf" class="footer-link"
+                            target="_blank" rel="noopener noreferrer">Code of Conduct Handbook</a></li>
+                    <li><a href="/static/media/rulesandhr2025.0a8ed8103a62396728bc.pdf" class="footer-link"
+                            target="_blank" rel="noopener noreferrer">Service Rules &amp; HR Policy</a></li>
+                    <li><a href="/static/media/supporting_staff2025.5f4738e27e7d548da781.pdf" class="footer-link"
+                            target="_blank" rel="noopener noreferrer">Supporting Staff</a></li>
+                    <li><a href="/static/media/student_details.20e4142bf311c17a1542.pdf" class="footer-link"
+                            target="_blank" rel="noopener noreferrer">Student Details</a></li>
+                    <li><a class="footer-link" href="/audit-report" data-discover="true">Audit Report</a></li>
+                    <li><a href="/static/media/kec_undertaking.ba144e4add7a2898ee72.pdf" class="footer-link"
+                            target="_blank" rel="noopener noreferrer">Undertaking</a></li>
+                    <li><a href="/static/media/professional_socieites_2025.5837eaf2eb70dfb115ba.pdf" class="footer-link"
+                            target="_blank" rel="noopener noreferrer">Professional Societies</a></li>
+                    <li><a class="footer-link" href="/best-practices" data-discover="true">Best Practices</a></li>
+                    <li><a class="footer-link" href="/fitness-protocols" data-discover="true">Fitness Protocols and
+                            Guidelines</a></li>
+                    <li><a href="https://css.aicte.gov.in/login" class="footer-link" target="_blank"
+                            rel="noopener noreferrer">AICTE-CSS</a></li>
+                    <li><a href="/static/media/excess_fee_committee.699c025d9f61b1ce3b56.pdf" class="footer-link"
+                            target="_blank" rel="noopener noreferrer">Excess Fee Committee</a></li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h3 class="footer-title">Students Corner</h3>
+                <ul class="footer-links">
+                    <li><a class="footer-link"
+                            href="https://docs.google.com/forms/d/e/1FAIpQLSeEG2dO3g7BzpzP6c4MSwdsg0QXDNY0c9b2SAZzTfgkcPdFcA/viewform?usp=header">Help
+                            Desk</a></li>
+                    <li><a class="footer-link" href="https://docs.google.com/forms/d/e/1FAIpQLSeEG2dO3g7BzpzP6c4MSwdsg0QXDNY0c9b2SAZzTfgkcPdFcA/viewform" data-discover="true">Help Desk Committee</a>
+                    </li>
+                    <li><a href="https://www.vidyalakshmi.co.in/" class="footer-link" target="_blank"
+                            rel="noopener noreferrer">Vidya Lakshmi Portal for Students</a></li>
+                    <li><a href="/static/media/pmsss.9304707906fe57fb1b42.pdf" class="footer-link" target="_blank"
+                            rel="noopener noreferrer">PM-USP Scholarship Scheme for J&amp;K and Ladakh Students</a></li>
+                    <li><a class="footer-link" href="/antiragging-cell" data-discover="true">Antiragging Cell</a></li>
+                    <li><a class="footer-link" href="/antiragging-squad" data-discover="true">Antiragging Squad</a></li>
+                    <li><a class="footer-link" href="/ethics-committee" data-discover="true">Code of Conduct and Ethics
+                            Committee</a></li>
+                    <li><a class="footer-link" href="/finance-committee" data-discover="true">Finance Committee</a></li>
+                    <li><a class="footer-link" href="/grievance-committee" data-discover="true">Grievance Redressal
+                            Committee</a></li>
+                    <li><a class="footer-link" href="/scst-grievance-committee" data-discover="true">Grievance Redressal
+                            and Empowerment Committee for SC/ST Students</a></li>
+                    <li><a class="footer-link" href="/internal-complaint-committee" data-discover="true">Internal
+                            Complaint Committee / Anti-Sexual Harassment Cell</a></li>
+                    <li><a class="footer-link" href="/iqac-audit" data-discover="true">IQAC Accrediation and Academic
+                            Audit Committee</a></li>
+                    <li><a class="footer-link" href="/industry-cell" data-discover="true">Institute Industry Cell</a>
+                    </li>
+                    <li><a class="footer-link" href="/research-ipr" data-discover="true">Research &amp; IPR
+                            Committee</a></li>
+                    <li><a class="footer-link" href="/green-energy-audit" data-discover="true">Institution Policy
+                            Document &amp; Green, Energy and Environment Audit Committee</a></li>
+                    <li><a class="footer-link" href="/media-cell" data-discover="true">Media Cell</a></li>
+                    <li><a class="footer-link" href="/iic" data-discover="true">Institutions Innovation Council (IIC @
+                            KEC)</a></li>
+                    <li><a class="footer-link" href="/library-committee" data-discover="true">Library Committee</a></li>
+                    <li><a class="footer-link" href="/counselling-cell" data-discover="true">Students Counselling
+                            Cell</a></li>
+                    <li><a class="footer-link" href="/Uhvcell" data-discover="true">UHV Cell</a></li>
+                    <li><a href="https://kms.kongu.edu/grievance/" class="footer-link" target="_blank"
+                            rel="noopener noreferrer">Grievance Portal</a></li>
+                    <li><a class="footer-link" href="/women-helpline" data-discover="true">24x7 Women Help Line</a></li>
+                    <li><a class="footer-link" href="/feedback" data-discover="true">Feedback</a></li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h3 class="footer-title">Quick Glance</h3>
+                <ul class="footer-links">
+                    <li><a class="footer-link" href="/naac" data-discover="true">NAAC</a></li>
+                    <li><a class="footer-link" href="https://kongu.ac.in/kongu.ac.in/iqac.php">IQAC</a></li>
+                    <li><a href="/static/media/kec_rti.35097b28a81a5b91afdc.pdf" class="footer-link" target="_blank"
+                            rel="noopener noreferrer">RTI</a></li>
+                    <li><a href="/static/media/kec_selfdeclaration.2bf66b56bef57e43c783.pdf" class="footer-link"
+                            target="_blank" rel="noopener noreferrer">Self Declaration</a></li>
+                    <li><a href="https://kongu.directverify.in/student/#/" class="footer-link" target="_blank"
+                            rel="noopener noreferrer">Certificate Genuineness Verification</a></li>
+                    <li><a href="/static/media/fulltime_phd.a9485aa34217c939762b.pdf" class="footer-link"
+                            target="_blank" rel="noopener noreferrer">Full Time PhD</a></li>
+                </ul>
+            </div>
+            <p class="admission-contact-info">For Admission Enquiry Contact <br><a href="tel:9965277765">Mobile:
+                    9965277765</a> /<a href="tel:9443020583">9443020583</a><br><a href="tel:04294226515">Land Line:
+                    04294-226515</a> /<a href="tel:04294226517">04294-226517</a></p>
+        </div>
+        <div class="footer-globe"></div>
+        <div class="creator">
+            <p class="rights-reserved">@ 2025 Kongu Engineering College. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+
+</html>

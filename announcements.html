@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>College Announcements</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="announcements-page">
+<main>
+  <nav class="navbar navbar-expand-lg navbar-dark bg-light shadow">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">
+        <img src="college-logo.jpg" alt="College Logo" width="40" height="40" class="me-2 rounded-circle" />
+        <span style="color: black;">Kongu Engineering College</span>
+      </a>
+      <div class="ms-auto d-flex align-items-center gap-2 flex-wrap">
+        <a href="index.html" class="btn btn-outline-dark">Home</a>
+        <a href="events.html" class="btn btn-outline-dark">Events</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="bg-light text-dark text-center py-4">
+    <div class="container">
+      <h1 class="fw-bold">Announcements</h1>
+      <p class="mb-0">Latest published announcements from all clubs.</p>
+    </div>
+  </header>
+
+  <section class="py-4 bg-white">
+    <div class="container">
+      <div id="announcementsContainer" class="row g-3">
+        <!-- Filled by JS -->
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="bg-dark text-white text-center py-3">
+  <p class="mb-0">&copy; <span id="year"></span> Kongu Engineering College. Announcements</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  function formatDate(dateString) {
+    if (!dateString) return '-';
+    const date = new Date(dateString);
+    if (isNaN(date)) return dateString;
+    return date.toLocaleDateString('en-IN', { year: 'numeric', month: 'short', day: 'numeric' });
+  }
+
+  function loadPublicAnnouncementsForPage() {
+    const announcements = [];
+
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key || !key.startsWith('public_')) continue;
+      try {
+        const data = JSON.parse(localStorage.getItem(key));
+        const clubName = data?.name || 'Club';
+        const items = Array.isArray(data?.announcements) ? data.announcements : [];
+        items.forEach(a => {
+          if (!a || a.published === false) return;
+          announcements.push({
+            clubName,
+            title: a.title,
+            content: a.content,
+            startDate: a.startDate,
+            endDate: a.endDate,
+            status: a.status || 'Active'
+          });
+        });
+      } catch (_) {
+        // ignore malformed
+      }
+    }
+
+    return announcements;
+  }
+
+  function renderAnnouncements() {
+    const container = document.getElementById('announcementsContainer');
+    const items = loadPublicAnnouncementsForPage();
+
+    if (!items.length) {
+      container.innerHTML = '<div class="col-12"><p class="text-center text-muted mb-0">No announcements available right now.</p></div>';
+      return;
+    }
+
+    items.sort((a, b) => {
+      const aKey = (a.startDate || '') + (a.clubName || '');
+      const bKey = (b.startDate || '') + (b.clubName || '');
+      return bKey.localeCompare(aKey);
+    });
+
+    container.innerHTML = items.map(a => `
+      <div class="col-md-6 col-lg-4">
+        <div class="club-card h-100">
+          <div class="club-card-header d-flex justify-content-between align-items-center">
+            <span>${a.title || 'Announcement'}</span>
+            <span class="badge ${a.status === 'Active' ? 'bg-success' : 'bg-secondary'}">${a.status}</span>
+          </div>
+          <div class="club-card-body">
+            <p class="mb-2"><strong>Club:</strong> ${a.clubName}</p>
+            <p class="announcement-content mb-2">${a.content || ''}</p>
+            <small class="text-muted">Valid: ${formatDate(a.startDate)} - ${formatDate(a.endDate)}</small>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  document.addEventListener('DOMContentLoaded', renderAnnouncements);
+</script>
+</body>
+</html>

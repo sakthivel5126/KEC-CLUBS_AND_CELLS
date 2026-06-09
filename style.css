@@ -1,0 +1,82 @@
+body {
+  font-family: Arial, sans-serif;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  display: flex;
+  flex-direction: column;
+  
+}
+
+.home-page {
+  background-image: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('./bg.jpg');
+}
+
+.events-page,
+.announcements-page {
+  background-image: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('./bg.jpg');
+}
+
+.bg-light {
+  background-color: rgba(248, 249, 250, 0.5) !important;
+}
+
+.bg-white {
+  background-color: rgba(255, 255, 255, 0.5) !important;
+}
+
+.bg-dark {
+  background-color: rgba(33, 37, 41, 0.8) !important;
+}
+
+header img {
+  max-height: 250px;
+  object-fit: cover;
+}
+
+.card {
+  border-radius: 15px;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 10vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
+}
+.night-theme {
+  background-color: #181818 !important;
+  color: #f1f1f1 !important;
+}
+
+.night-theme .navbar,
+.night-theme .bg-light,
+.night-theme header,
+.night-theme .card,
+.night-theme .bg-white {
+  background-color: #222 !important;
+  color: #f1f1f1 !important;
+}
+
+.night-theme .card-title,
+.night-theme .card-text,
+.night-theme h1,
+.night-theme h2,
+.night-theme p {
+  color: #f1f1f1 !important;
+}
+
+.night-theme footer {
+  background-color: #111 !important;
+  color: #f1f1f1 !important;
+}
