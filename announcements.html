@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>College Announcements</title>
+  <title>College Announcements - KEC Clubs &amp; Cells</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -18,6 +18,7 @@
       <div class="ms-auto d-flex align-items-center gap-2 flex-wrap">
         <a href="index.html" class="btn btn-outline-dark">Home</a>
         <a href="events.html" class="btn btn-outline-dark">Events</a>
+        <a href="login.html" class="btn btn-outline-dark">Login</a>
       </div>
     </div>
   </nav>
@@ -25,14 +26,33 @@
   <header class="bg-light text-dark text-center py-4">
     <div class="container">
       <h1 class="fw-bold">Announcements</h1>
-      <p class="mb-0">Latest published announcements from all clubs.</p>
+      <p class="mb-0">Latest published announcements from all KEC clubs and cells.</p>
     </div>
   </header>
 
   <section class="py-4 bg-white">
     <div class="container">
+      <div class="row g-2 mb-4 align-items-center">
+        <div class="col-md-6">
+          <input type="text" id="annSearchInput" class="form-control" placeholder="Search announcements by title, club, or content...">
+        </div>
+        <div class="col-md-4">
+          <select id="annClubFilter" class="form-select">
+            <option value="">All Clubs</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <select id="annStatusFilter" class="form-select">
+            <option value="">All Status</option>
+            <option value="Active">Active</option>
+            <option value="Upcoming">Upcoming</option>
+            <option value="Expired">Expired</option>
+          </select>
+        </div>
+      </div>
+
       <div id="announcementsContainer" class="row g-3">
-        <!-- Filled by JS -->
+        <div class="col-12"><p class="text-center text-muted mb-0">Loading announcements...</p></div>
       </div>
     </div>
   </section>
@@ -45,6 +65,15 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script>
   document.getElementById('year').textContent = new Date().getFullYear();
+  let allAnnouncements = [];
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
 
   function formatDate(dateString) {
     if (!dateString) return '-';
@@ -53,9 +82,8 @@
     return date.toLocaleDateString('en-IN', { year: 'numeric', month: 'short', day: 'numeric' });
   }
 
-  function loadPublicAnnouncementsForPage() {
+  function loadLocalStorageFallback() {
     const announcements = [];
-
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
       if (!key || !key.startsWith('public_')) continue;
@@ -74,47 +102,81 @@
             status: a.status || 'Active'
           });
         });
-      } catch (_) {
-        // ignore malformed
+      } catch (_) {}
+    }
+    return announcements;
+  }
+
+  async function loadAnnouncements() {
+    try {
+      const resp = await fetch('api/announcements.php?published=1');
+      const data = await resp.json().catch(() => ({}));
+      if (resp.ok && data.success && Array.isArray(data.announcements)) {
+        allAnnouncements = data.announcements;
+      } else {
+        allAnnouncements = loadLocalStorageFallback();
       }
+    } catch (_) {
+      allAnnouncements = loadLocalStorageFallback();
     }
 
-    return announcements;
+    const select = document.getElementById('annClubFilter');
+    if (select) {
+      const clubs = [...new Set(allAnnouncements.map(a => a.clubName).filter(Boolean))].sort();
+      select.innerHTML = '<option value="">All Clubs</option>' + clubs.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+    }
+    renderAnnouncements();
   }
 
   function renderAnnouncements() {
     const container = document.getElementById('announcementsContainer');
-    const items = loadPublicAnnouncementsForPage();
+    const query = (document.getElementById('annSearchInput')?.value || '').trim().toLowerCase();
+    const clubFilter = document.getElementById('annClubFilter')?.value || '';
+    const statusFilter = document.getElementById('annStatusFilter')?.value || '';
+
+    const items = allAnnouncements.filter(a => {
+      if (clubFilter && a.clubName !== clubFilter) return false;
+      if (statusFilter && a.status !== statusFilter) return false;
+      if (query) {
+        const hay = `${a.title} ${a.content} ${a.clubName}`.toLowerCase();
+        if (!hay.includes(query)) return false;
+      }
+      return true;
+    });
 
     if (!items.length) {
       container.innerHTML = '<div class="col-12"><p class="text-center text-muted mb-0">No announcements available right now.</p></div>';
       return;
     }
 
-    items.sort((a, b) => {
-      const aKey = (a.startDate || '') + (a.clubName || '');
-      const bKey = (b.startDate || '') + (b.clubName || '');
-      return bKey.localeCompare(aKey);
-    });
-
-    container.innerHTML = items.map(a => `
-      <div class="col-md-6 col-lg-4">
-        <div class="club-card h-100">
-          <div class="club-card-header d-flex justify-content-between align-items-center">
-            <span>${a.title || 'Announcement'}</span>
-            <span class="badge ${a.status === 'Active' ? 'bg-success' : 'bg-secondary'}">${a.status}</span>
-          </div>
-          <div class="club-card-body">
-            <p class="mb-2"><strong>Club:</strong> ${a.clubName}</p>
-            <p class="announcement-content mb-2">${a.content || ''}</p>
-            <small class="text-muted">Valid: ${formatDate(a.startDate)} - ${formatDate(a.endDate)}</small>
+    container.innerHTML = items.map(a => {
+      const badgeClass = a.status === 'Active' ? 'bg-success' : (a.status === 'Upcoming' ? 'bg-info' : 'bg-secondary');
+      return `
+        <div class="col-md-6 col-lg-4">
+          <div class="card shadow-sm h-100">
+            <div class="card-header bg-light d-flex justify-content-between align-items-center">
+              <span class="fw-semibold">${escapeHtml(a.title || 'Announcement')}</span>
+              <span class="badge ${badgeClass}">${escapeHtml(a.status || 'Active')}</span>
+            </div>
+            <div class="card-body">
+              <p class="mb-2 text-primary small fw-semibold">${escapeHtml(a.clubName || 'Club')}</p>
+              <p class="mb-2">${escapeHtml(a.content || '')}</p>
+            </div>
+            <div class="card-footer bg-white border-top-0">
+              <small class="text-muted">Valid: ${escapeHtml(formatDate(a.startDate))} - ${escapeHtml(formatDate(a.endDate))}</small>
+            </div>
           </div>
         </div>
-      </div>
-    `).join('');
+      `;
+    }).join('');
   }
 
-  document.addEventListener('DOMContentLoaded', renderAnnouncements);
+  document.addEventListener('DOMContentLoaded', () => {
+    loadAnnouncements();
+    document.getElementById('annSearchInput')?.addEventListener('input', renderAnnouncements);
+    document.getElementById('annClubFilter')?.addEventListener('change', renderAnnouncements);
+    document.getElementById('annStatusFilter')?.addEventListener('change', renderAnnouncements);
+  });
 </script>
 </body>
 </html>

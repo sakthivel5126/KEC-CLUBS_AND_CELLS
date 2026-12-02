@@ -40,15 +40,19 @@ function handle_get_clubs(): void
     $clubs = [];
 
     if (isset($_GET['id'])) {
-        $id = (int) $_GET['id'];
+        $id = (int)$_GET['id'];
         $stmt = $mysqli->prepare('SELECT * FROM clubs WHERE id = ? LIMIT 1');
         $stmt->bind_param('i', $id);
     } elseif (isset($_GET['slug'])) {
-        $slug = trim($_GET['slug']);
-        $stmt = $mysqli->prepare('SELECT * FROM clubs WHERE slug = ? LIMIT 1');
+        $slug = strtolower(trim((string)$_GET['slug']));
+        $stmt = $mysqli->prepare('SELECT * FROM clubs WHERE LOWER(slug) = ? LIMIT 1');
         $stmt->bind_param('s', $slug);
     } else {
-        $stmt = $mysqli->prepare('SELECT * FROM clubs ORDER BY name ASC');
+        $publishedOnly = isset($_GET['published']) && $_GET['published'] === '1';
+        $sql = $publishedOnly
+            ? 'SELECT * FROM clubs WHERE published = 1 ORDER BY id ASC'
+            : 'SELECT * FROM clubs ORDER BY id ASC';
+        $stmt = $mysqli->prepare($sql);
     }
 
     if (!$stmt) {
@@ -79,8 +83,6 @@ function handle_get_clubs(): void
 function handle_create_club(): void
 {
     $admin = require_admin_session();
-    
-    // Only super admin can create clubs
     if (($admin['role'] ?? '') !== 'super_admin') {
         send_json(403, [
             'success' => false,
@@ -89,39 +91,59 @@ function handle_create_club(): void
     }
 
     $data = get_request_data();
-    $validated = validate_club_payload($data);
-    
+    $validated = validate_club_payload($data, false);
     if (!$validated['success']) {
         send_json(422, $validated);
     }
 
+    $d = $validated['data'];
     $mysqli = get_db_connection();
-    $stmt = $mysqli->prepare('INSERT INTO clubs (slug, name, description, faculty_coordinator, student_coordinator) VALUES (?, ?, ?, ?, ?)');
+    $stmt = $mysqli->prepare(
+        'INSERT INTO clubs (slug, name, description, email, faculty_coordinator, faculty_phone, faculty_department, faculty_photo, student_coordinator, student_phone, student_department, student_photo, facebook_url, instagram_url, linkedin_url, logo_url, page_url, published, auto_approve_members, max_members)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+    );
 
     if (!$stmt) {
         $mysqli->close();
-        send_json(500, ['success' => false, 'message' => 'Failed to prepare SQL statement', 'error' => $mysqli->error]);
+        send_json(500, ['success' => false, 'message' => 'Failed to prepare SQL statement']);
     }
 
-    $slug = $validated['data']['slug'];
-    $name = $validated['data']['name'];
-    $description = $validated['data']['description'] ?? null;
-    $facultyCoordinator = $validated['data']['facultyCoordinator'] ?? null;
-    $studentCoordinator = $validated['data']['studentCoordinator'] ?? null;
+    $slug = $d['slug'];
+    $name = $d['name'];
+    $description = $d['description'] ?? null;
+    $email = $d['email'] ?? null;
+    $facName = $d['facultyCoordinator'] ?? null;
+    $facPhone = $d['facultyPhone'] ?? null;
+    $facDept = $d['facultyDepartment'] ?? null;
+    $facPhoto = $d['facultyPhoto'] ?? null;
+    $stuName = $d['studentCoordinator'] ?? null;
+    $stuPhone = $d['studentPhone'] ?? null;
+    $stuDept = $d['studentDepartment'] ?? null;
+    $stuPhoto = $d['studentPhoto'] ?? null;
+    $fb = $d['facebookUrl'] ?? null;
+    $ig = $d['instagramUrl'] ?? null;
+    $li = $d['linkedinUrl'] ?? null;
+    $logo = $d['logoUrl'] ?? 'college-logo.jpg';
+    $page = $d['pageUrl'] ?? ('club.html?slug=' . $slug);
+    $published = isset($d['published']) ? (int)$d['published'] : 1;
+    $autoApprove = isset($d['autoApproveMembers']) ? (int)$d['autoApproveMembers'] : 0;
+    $maxMembers = isset($d['maxMembers']) ? (int)$d['maxMembers'] : 200;
 
-    $stmt->bind_param('sssss', $slug, $name, $description, $facultyCoordinator, $studentCoordinator);
+    $stmt->bind_param(
+        'sssssssssssssssssiii',
+        $slug, $name, $description, $email,
+        $facName, $facPhone, $facDept, $facPhoto,
+        $stuName, $stuPhone, $stuDept, $stuPhoto,
+        $fb, $ig, $li, $logo, $page,
+        $published, $autoApprove, $maxMembers
+    );
 
     if (!$stmt->execute()) {
         $code = $stmt->errno === 1062 ? 409 : 500;
         $message = $stmt->errno === 1062 ? 'A club with this slug already exists.' : 'Failed to create club.';
-        $error = $stmt->error;
         $stmt->close();
         $mysqli->close();
-        send_json($code, [
-            'success' => false,
-            'message' => $message,
-            'error' => $error,
-        ]);
+        send_json($code, ['success' => false, 'message' => $message]);
     }
 
     $newId = $stmt->insert_id;
@@ -135,28 +157,18 @@ function handle_create_club(): void
 function handle_update_club(): void
 {
     $admin = require_admin_session();
-    
-    // Only super admin can update clubs
-    if (($admin['role'] ?? '') !== 'super_admin') {
-        send_json(403, [
-            'success' => false,
-            'message' => 'Super admin privileges required to update clubs',
-        ]);
-    }
-
     $data = get_request_data();
-    $id = isset($_GET['id']) ? (int) $_GET['id'] : (int) ($data['id'] ?? 0);
-    
-    if ($id <= 0) {
-        send_json(400, ['success' => false, 'message' => 'Club ID is required for updates']);
-    }
 
     $mysqli = get_db_connection();
-    $club = get_club_row($mysqli, $id);
-    
+    $club = resolve_club_row($mysqli, $_GET['id'] ?? ($data['id'] ?? null), $_GET['slug'] ?? ($data['slug'] ?? null));
     if (!$club) {
         $mysqli->close();
         send_json(404, ['success' => false, 'message' => 'Club not found']);
+    }
+
+    if (!is_authorized_for_club($admin, $club)) {
+        $mysqli->close();
+        send_json(403, ['success' => false, 'message' => 'You do not have permission to update this club']);
     }
 
     $validated = validate_club_payload($data, true);
@@ -165,30 +177,37 @@ function handle_update_club(): void
         send_json(422, $validated);
     }
 
-    // Build dynamic UPDATE query
+    $columnMap = [
+        'name' => ['col' => 'name', 'type' => 's'],
+        'description' => ['col' => 'description', 'type' => 's'],
+        'email' => ['col' => 'email', 'type' => 's'],
+        'facultyCoordinator' => ['col' => 'faculty_coordinator', 'type' => 's'],
+        'facultyPhone' => ['col' => 'faculty_phone', 'type' => 's'],
+        'facultyDepartment' => ['col' => 'faculty_department', 'type' => 's'],
+        'facultyPhoto' => ['col' => 'faculty_photo', 'type' => 's'],
+        'studentCoordinator' => ['col' => 'student_coordinator', 'type' => 's'],
+        'studentPhone' => ['col' => 'student_phone', 'type' => 's'],
+        'studentDepartment' => ['col' => 'student_department', 'type' => 's'],
+        'studentPhoto' => ['col' => 'student_photo', 'type' => 's'],
+        'facebookUrl' => ['col' => 'facebook_url', 'type' => 's'],
+        'instagramUrl' => ['col' => 'instagram_url', 'type' => 's'],
+        'linkedinUrl' => ['col' => 'linkedin_url', 'type' => 's'],
+        'logoUrl' => ['col' => 'logo_url', 'type' => 's'],
+        'pageUrl' => ['col' => 'page_url', 'type' => 's'],
+        'published' => ['col' => 'published', 'type' => 'i'],
+        'autoApproveMembers' => ['col' => 'auto_approve_members', 'type' => 'i'],
+        'maxMembers' => ['col' => 'max_members', 'type' => 'i'],
+    ];
+
     $updates = [];
     $params = [];
     $types = '';
-
-    if (isset($validated['data']['name'])) {
-        $updates[] = 'name = ?';
-        $params[] = $validated['data']['name'];
-        $types .= 's';
-    }
-    if (isset($validated['data']['description'])) {
-        $updates[] = 'description = ?';
-        $params[] = $validated['data']['description'];
-        $types .= 's';
-    }
-    if (isset($validated['data']['facultyCoordinator'])) {
-        $updates[] = 'faculty_coordinator = ?';
-        $params[] = $validated['data']['facultyCoordinator'];
-        $types .= 's';
-    }
-    if (isset($validated['data']['studentCoordinator'])) {
-        $updates[] = 'student_coordinator = ?';
-        $params[] = $validated['data']['studentCoordinator'];
-        $types .= 's';
+    foreach ($columnMap as $key => $meta) {
+        if (array_key_exists($key, $validated['data'])) {
+            $updates[] = "{$meta['col']} = ?";
+            $params[] = $validated['data'][$key];
+            $types .= $meta['type'];
+        }
     }
 
     if (empty($updates)) {
@@ -196,17 +215,12 @@ function handle_update_club(): void
         send_json(400, ['success' => false, 'message' => 'No fields to update']);
     }
 
+    $id = (int)$club['id'];
     $params[] = $id;
     $types .= 'i';
 
     $sql = 'UPDATE clubs SET ' . implode(', ', $updates) . ' WHERE id = ?';
     $stmt = $mysqli->prepare($sql);
-
-    if (!$stmt) {
-        $mysqli->close();
-        send_json(500, ['success' => false, 'message' => 'Failed to prepare SQL statement', 'error' => $mysqli->error]);
-    }
-
     $stmt->bind_param($types, ...$params);
 
     if (!$stmt->execute()) {
@@ -220,56 +234,29 @@ function handle_update_club(): void
     $mysqli->close();
 
     $_GET['id'] = $id;
+    unset($_GET['slug']);
     handle_get_clubs();
 }
 
 function handle_delete_club(): void
 {
     $admin = require_admin_session();
-    
-    // Only super admin can delete clubs
     if (($admin['role'] ?? '') !== 'super_admin') {
-        send_json(403, [
-            'success' => false,
-            'message' => 'Super admin privileges required to delete clubs',
-        ]);
+        send_json(403, ['success' => false, 'message' => 'Super admin privileges required to delete clubs']);
     }
 
-    $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
+    $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
     if ($id <= 0) {
         send_json(400, ['success' => false, 'message' => 'Club ID is required for deletion']);
     }
 
     $mysqli = get_db_connection();
-    
-    // Check if club has events
-    $checkStmt = $mysqli->prepare('SELECT COUNT(*) as count FROM events WHERE club_id = ?');
-    $checkStmt->bind_param('i', $id);
-    $checkStmt->execute();
-    $result = $checkStmt->get_result();
-    $row = $result->fetch_assoc();
-    $checkStmt->close();
-
-    if ($row['count'] > 0) {
-        $mysqli->close();
-        send_json(400, [
-            'success' => false,
-            'message' => 'Cannot delete club with existing events. Please delete or reassign events first.',
-        ]);
-    }
-
     $stmt = $mysqli->prepare('DELETE FROM clubs WHERE id = ? LIMIT 1');
-    if (!$stmt) {
-        $mysqli->close();
-        send_json(500, ['success' => false, 'message' => 'Failed to prepare SQL statement']);
-    }
-    
     $stmt->bind_param('i', $id);
     if (!$stmt->execute()) {
-        $error = $stmt->error;
         $stmt->close();
         $mysqli->close();
-        send_json(500, ['success' => false, 'message' => 'Failed to delete club', 'error' => $error]);
+        send_json(500, ['success' => false, 'message' => 'Failed to delete club']);
     }
 
     $deleted = $stmt->affected_rows > 0;
@@ -289,8 +276,8 @@ function validate_club_payload(array $payload, bool $isUpdate = false): array
     $errors = [];
 
     if (!$isUpdate) {
-        $slug = trim($payload['slug'] ?? '');
-        $name = trim($payload['name'] ?? '');
+        $slug = strtolower(trim((string)($payload['slug'] ?? '')));
+        $name = trim((string)($payload['name'] ?? ''));
 
         if (!$slug) {
             $errors[] = 'Slug is required';
@@ -305,56 +292,42 @@ function validate_club_payload(array $payload, bool $isUpdate = false): array
         } else {
             $data['name'] = $name;
         }
-    } else {
-        if (isset($payload['name'])) {
-            $name = trim($payload['name']);
-            if (!$name) {
-                $errors[] = 'Name cannot be empty';
-            } else {
-                $data['name'] = $name;
-            }
+    } elseif (array_key_exists('name', $payload)) {
+        $name = trim((string)$payload['name']);
+        if (!$name) {
+            $errors[] = 'Name cannot be empty';
+        } else {
+            $data['name'] = $name;
         }
     }
 
-    if (isset($payload['description'])) {
-        $data['description'] = trim($payload['description']) ?: null;
+    $nullableStrings = [
+        'description', 'email', 'facultyCoordinator', 'facultyPhone', 'facultyDepartment',
+        'facultyPhoto', 'studentCoordinator', 'studentPhone', 'studentDepartment',
+        'studentPhoto', 'facebookUrl', 'instagramUrl', 'linkedinUrl', 'logoUrl', 'pageUrl'
+    ];
+    foreach ($nullableStrings as $key) {
+        if (array_key_exists($key, $payload)) {
+            $val = $payload[$key];
+            $data[$key] = ($val === null || trim((string)$val) === '') ? null : trim((string)$val);
+        }
     }
 
-    if (isset($payload['facultyCoordinator'])) {
-        $data['facultyCoordinator'] = trim($payload['facultyCoordinator']) ?: null;
+    if (array_key_exists('published', $payload)) {
+        $data['published'] = $payload['published'] ? 1 : 0;
     }
-
-    if (isset($payload['studentCoordinator'])) {
-        $data['studentCoordinator'] = trim($payload['studentCoordinator']) ?: null;
+    if (array_key_exists('autoApproveMembers', $payload)) {
+        $data['autoApproveMembers'] = $payload['autoApproveMembers'] ? 1 : 0;
+    }
+    if (array_key_exists('maxMembers', $payload)) {
+        $data['maxMembers'] = max(1, (int)$payload['maxMembers']);
     }
 
     if (!empty($errors)) {
-        return [
-            'success' => false,
-            'message' => implode('. ', $errors),
-        ];
+        return ['success' => false, 'message' => implode('. ', $errors)];
     }
 
-    return [
-        'success' => true,
-        'data' => $data,
-    ];
-}
-
-function get_club_row(mysqli $mysqli, int $id): ?array
-{
-    $stmt = $mysqli->prepare('SELECT * FROM clubs WHERE id = ? LIMIT 1');
-    if (!$stmt) {
-        return null;
-    }
-
-    $stmt->bind_param('i', $id);
-    $stmt->execute();
-    $result = $stmt->get_result();
-    $row = $result->fetch_assoc() ?: null;
-    $stmt->close();
-
-    return $row;
+    return ['success' => true, 'data' => $data];
 }
 
 function format_club_row(array $row): array
@@ -363,10 +336,24 @@ function format_club_row(array $row): array
         'id' => (int)$row['id'],
         'slug' => $row['slug'],
         'name' => $row['name'],
-        'description' => $row['description'],
-        'facultyCoordinator' => $row['faculty_coordinator'],
-        'studentCoordinator' => $row['student_coordinator'],
+        'description' => $row['description'] ?? '',
+        'email' => $row['email'] ?? '',
+        'facultyCoordinator' => $row['faculty_coordinator'] ?? '',
+        'facultyPhone' => $row['faculty_phone'] ?? '',
+        'facultyDepartment' => $row['faculty_department'] ?? '',
+        'facultyPhoto' => $row['faculty_photo'] ?? null,
+        'studentCoordinator' => $row['student_coordinator'] ?? '',
+        'studentPhone' => $row['student_phone'] ?? '',
+        'studentDepartment' => $row['student_department'] ?? '',
+        'studentPhoto' => $row['student_photo'] ?? null,
+        'facebookUrl' => $row['facebook_url'] ?? '',
+        'instagramUrl' => $row['instagram_url'] ?? '',
+        'linkedinUrl' => $row['linkedin_url'] ?? '',
+        'logoUrl' => $row['logo_url'] ?? 'college-logo.jpg',
+        'pageUrl' => $row['page_url'] ?? ('club.html?slug=' . $row['slug']),
+        'published' => (bool)($row['published'] ?? true),
+        'autoApproveMembers' => (bool)($row['auto_approve_members'] ?? false),
+        'maxMembers' => (int)($row['max_members'] ?? 200),
         'createdAt' => $row['created_at'],
     ];
 }
-

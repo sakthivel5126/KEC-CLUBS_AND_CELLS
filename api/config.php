@@ -4,9 +4,9 @@
 date_default_timezone_set('Asia/Kolkata');
 
 define('DB_HOST', 'localhost');
-define('DB_NAME', 'kec_clubs'); // <-- change if your database uses another name
+define('DB_NAME', 'kec_clubs');
 define('DB_USER', 'root');
-define('DB_PASSWORD', ''); // <-- set MySQL password if you configured one
+define('DB_PASSWORD', '');
 
 /**
  * Send a JSON response and exit.
@@ -34,21 +34,17 @@ function ensure_session_started(): void
  */
 function get_db_connection(): mysqli
 {
-    // Simple connection - try with database first
     $mysqli = @new mysqli(DB_HOST, DB_USER, DB_PASSWORD, DB_NAME);
-    
-    // If database doesn't exist, create it
+
     if ($mysqli->connect_errno) {
-        // Try connecting without database
         $mysqli_temp = @new mysqli(DB_HOST, DB_USER, DB_PASSWORD);
         if (!$mysqli_temp->connect_errno) {
             $mysqli_temp->query("CREATE DATABASE IF NOT EXISTS `" . DB_NAME . "` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
             $mysqli_temp->close();
-            // Try again with database
             $mysqli = @new mysqli(DB_HOST, DB_USER, DB_PASSWORD, DB_NAME);
         }
     }
-    
+
     if ($mysqli->connect_errno) {
         send_json(500, [
             'success' => false,
@@ -92,7 +88,59 @@ function require_admin_session(): array
 }
 
 /**
- * Normalize HTML datetime-local values into MySQL DATETIME strings.
+ * Resolve a club row by numeric id, slug, or name.
+ */
+function resolve_club_row(mysqli $mysqli, $clubId = null, ?string $clubSlug = null, ?string $clubName = null): ?array
+{
+    if ($clubId && (int)$clubId > 0) {
+        $stmt = $mysqli->prepare('SELECT * FROM clubs WHERE id = ? LIMIT 1');
+        $idInt = (int)$clubId;
+        $stmt->bind_param('i', $idInt);
+    } elseif ($clubSlug !== null && trim($clubSlug) !== '') {
+        $slug = strtolower(trim($clubSlug));
+        $stmt = $mysqli->prepare('SELECT * FROM clubs WHERE LOWER(slug) = ? LIMIT 1');
+        $stmt->bind_param('s', $slug);
+    } elseif ($clubName !== null && trim($clubName) !== '') {
+        $name = trim($clubName);
+        $stmt = $mysqli->prepare('SELECT * FROM clubs WHERE LOWER(name) = LOWER(?) LIMIT 1');
+        $stmt->bind_param('s', $name);
+    } else {
+        return null;
+    }
+
+    if (!$stmt) {
+        return null;
+    }
+
+    $stmt->execute();
+    $res = $stmt->get_result();
+    $row = $res->fetch_assoc() ?: null;
+    $stmt->close();
+    return $row;
+}
+
+/**
+ * Check if an admin is authorized to manage a given club.
+ */
+function is_authorized_for_club(array $admin, array $clubRow): bool
+{
+    if (($admin['role'] ?? '') === 'super_admin') {
+        return true;
+    }
+
+    $adminClub = strtolower(trim((string)($admin['club'] ?? '')));
+    if ($adminClub === '') {
+        return false;
+    }
+
+    $clubSlug = strtolower(trim((string)($clubRow['slug'] ?? '')));
+    $clubName = strtolower(trim((string)($clubRow['name'] ?? '')));
+
+    return $adminClub === $clubSlug || $adminClub === $clubName;
+}
+
+/**
+ * Normalize HTML datetime-local / date strings into MySQL DATETIME strings.
  */
 function normalize_datetime(?string $value): ?string
 {
@@ -106,11 +154,15 @@ function normalize_datetime(?string $value): ?string
         'Y-m-d\TH:i:s',
         DateTimeInterface::ATOM,
         'Y-m-d H:i:s',
+        'Y-m-d',
     ];
 
     foreach ($formats as $format) {
         $dt = DateTimeImmutable::createFromFormat($format, $value);
         if ($dt instanceof DateTimeImmutable) {
+            if ($format === 'Y-m-d') {
+                $dt = $dt->setTime(9, 0, 0);
+            }
             return $dt->format('Y-m-d H:i:s');
         }
     }
@@ -123,15 +175,10 @@ function normalize_datetime(?string $value): ?string
     }
 }
 
-function determine_event_status(string $eventDateTime, string $registrationDue): string
+function determine_event_status(string $eventDateTime, ?string $registrationDue = null): string
 {
     $now = new DateTimeImmutable('now');
     $eventDate = new DateTimeImmutable($eventDateTime);
-    $regDue = new DateTimeImmutable($registrationDue);
-
-    if ($now > $regDue) {
-        return 'finished';
-    }
 
     $eventDay = $eventDate->setTime(0, 0, 0);
     $today = $now->setTime(0, 0, 0);
@@ -147,9 +194,9 @@ function determine_event_status(string $eventDateTime, string $registrationDue):
     return 'upcoming';
 }
 
-function determine_registration_status(string $registrationDue): string
+function determine_registration_status(?string $registrationDue, string $eventDateTime): string
 {
     $now = new DateTimeImmutable('now');
-    $regDue = new DateTimeImmutable($registrationDue);
-    return $now > $regDue ? 'closed' : 'open';
+    $deadline = new DateTimeImmutable($registrationDue ?: $eventDateTime);
+    return $now > $deadline ? 'closed' : 'open';
 }

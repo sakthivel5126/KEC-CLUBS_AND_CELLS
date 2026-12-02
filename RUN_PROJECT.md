@@ -1,117 +1,45 @@
-# 🚀 How to Run the Full Project
+# How to Run the Full Project — KEC Clubs & Cells
 
-## Quick Start (3 Steps)
-
-### Step 1: Start XAMPP
-1. Open XAMPP Control Panel
-2. Start **Apache** (click "Start")
-3. Start **MySQL** (click "Start")
-
-### Step 2: Run Startup Check
-Open in your browser:
-```
-http://localhost/DT project/START_PROJECT.php
-```
-
-This will:
-- ✅ Check database connection
-- ✅ Verify all tables exist
-- ✅ Check admin account
-- ✅ Verify password works
-- ✅ Check for clubs data
-
-**If anything fails, the page will show you how to fix it!**
-
-### Step 3: Access Your Application
-
-**Home Page:**
-```
-http://localhost/DT project/index.html
-```
-
-**Admin Login:**
-```
-http://localhost/DT project/login.html
-```
-- Email: `superadmin@kec.edu`
-- Password: `123456`
-
-**Admin Panel:**
-```
-http://localhost/DT project/adminpage.html
-```
-
-**Events Page:**
-```
-http://localhost/DT project/events.html
-```
+You can run the full project either with **Node.js (Recommended — Zero Setup)** or with **XAMPP (Apache + MySQL + PHP)**.
 
 ---
 
-## What Each Page Does
+## Option 1: Run Immediately with Node.js (Built-in SQLite)
 
-### 🏠 Home Page (`index.html`)
-- Displays all clubs and cells
-- Shows published events
-- Shows announcements
-- Public-facing page (no login required)
+Requires Node.js v22.5+ (already installed on this system). Zero `npm install` needed!
 
-### 🔐 Login Page (`login.html`)
-- Admin authentication
-- Redirects to admin panel after login
+1. Start the server:
+   ```powershell
+   npm start
+   ```
+   *(or `node server.js`)*
 
-### ⚙️ Admin Panel (`adminpage.html`)
-- Create and manage events
-- Create and manage clubs
-- Manage announcements
-- View registrations
-- **Requires login**
+2. Open in your browser:
+   - **Home Page:** http://localhost:3000/index.html
+   - **Events & Dynamic Registration:** http://localhost:3000/events.html
+   - **Announcements:** http://localhost:3000/announcements.html
+   - **Club Portal (any club slug):** http://localhost:3000/club.html?slug=csi
+   - **Admin Login:** http://localhost:3000/login.html
+   - **Admin Panel:** http://localhost:3000/adminpage.html
 
-### 📅 Events Page (`events.html`)
-- Public view of all events
-- Event registration links
-- Event details
+3. **Default Super Admin Credentials:**
+   - **Email:** `superadmin@kec.edu`
+   - **Password:** `123456`
 
----
-
-## Initial Setup (First Time Only)
-
-If you haven't set up the database yet:
-
-1. **Import Database Schema:**
-   - Open phpMyAdmin: http://localhost/phpmyadmin
-   - Select or create `kec_clubs` database
-   - Click "Import" tab
-   - Choose `database_schema.sql`
-   - Click "Go"
-
-2. **Run Startup Check:**
-   - Visit: http://localhost/DT project/START_PROJECT.php
-   - Click "Fix Admin Password" if needed
-   - Click "Add Sample Clubs" to create initial clubs
+All data is persisted automatically in `data/kec_clubs.sqlite` with 14 seeded clubs, sample events, announcements, and gallery items.
 
 ---
 
-## Troubleshooting
+## Option 2: Run with XAMPP (Apache + MySQL + PHP)
 
-### Database Connection Failed
-- Make sure MySQL is running in XAMPP
-- Check `api/config.php` has correct database settings
-- Verify database `kec_clubs` exists
-
-### Can't Login
-- Run: http://localhost/DT project/fix_password.php
-- Or use START_PROJECT.php and click "Fix Admin Password"
-
-### No Clubs Showing
-- Login to admin panel
-- Create clubs from the admin panel
-- Or use START_PROJECT.php and click "Add Sample Clubs"
-
-### Pages Not Loading
-- Make sure Apache is running in XAMPP
-- Check the URL path is correct
-- Verify files are in `C:\xampp\htdocs\DT project\`
+1. Copy/place the project folder into `C:\xampp\htdocs\DT project\`
+2. Start **Apache** and **MySQL** in XAMPP Control Panel.
+3. Import `database_schema.sql` in phpMyAdmin (`http://localhost/phpmyadmin`), or visit:
+   ```
+   http://localhost/DT project/START_PROJECT.php
+   ```
+   and click **Initialize / Seed Database**.
+4. Open `http://localhost/DT project/index.html` or `http://localhost/DT project/login.html`.
 
 ---
 
@@ -119,25 +47,28 @@ If you haven't set up the database yet:
 
 ```
 DT project/
-├── index.html          # Home page
-├── login.html          # Admin login
-├── adminpage.html      # Admin panel
-├── events.html         # Events page
-├── api/               # Backend API
-│   ├── config.php     # Database config
-│   ├── admin.php      # Authentication
-│   ├── clubs.php      # Clubs API
-│   └── events.php     # Events API
-└── database_schema.sql # Database setup
+├── index.html              # Public home page (clubs, events, announcements, gallery, ticker)
+├── events.html / events.js # Public events listing + dynamic form registration modal
+├── announcements.html      # Public announcements page with search & club filter
+├── club.html               # Dynamic club portal page (?slug=...) + membership join form
+├── login.html / auth.js    # Admin & coordinator authentication
+├── adminpage.html / admin.js # Super Admin & Club Coordinator dashboard
+├── registration .js        # Shared club membership registration handler
+├── coding.html, csi.html, ccc.html, freelancers.html, ... # Dedicated club pages
+├── server.js               # Built-in Node.js + SQLite full-stack server
+├── database_schema.sql     # Complete MySQL schema & seed data
+├── START_PROJECT.php       # XAMPP startup check & database initializer
+├── fix_password.php        # XAMPP superadmin password reset utility
+├── test_login.php          # XAMPP auth diagnostic page
+└── api/                    # PHP REST API endpoints
+    ├── config.php
+    ├── admin.php
+    ├── admin-users.php
+    ├── clubs.php
+    ├── events.php
+    ├── members.php
+    ├── registrations.php
+    ├── announcements.php
+    ├── gallery.php
+    └── messages.php
 ```
-
----
-
-## Need Help?
-
-1. Run the startup check: `START_PROJECT.php`
-2. Check test page: `test_login.php`
-3. Verify database in phpMyAdmin
-
-**Everything should work after running START_PROJECT.php!** 🎉
-

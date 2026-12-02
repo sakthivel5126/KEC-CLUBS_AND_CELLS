@@ -1,5 +1,5 @@
 // Admin Authentication System
-// Integrates with PHP backend (api/admin.php) for credential validation + sessions.
+// Integrates with backend (api/admin.php) for credential validation + sessions.
 
 const STORAGE_KEYS = {
     currentAdmin: 'kec.admin.current',
@@ -40,9 +40,7 @@ async function login(email, password) {
     try {
         const response = await fetch(API_ENDPOINTS.session, {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
+            headers: { 'Content-Type': 'application/json' },
             credentials: 'include',
             body: JSON.stringify({ email, password })
         });
@@ -76,11 +74,7 @@ async function logout() {
 function hasClubAccess(clubName) {
     const admin = getCurrentAdmin();
     if (!admin) return false;
-    
-    if (admin.role === 'super_admin') {
-        return true;
-    }
-    
+    if (admin.role === 'super_admin') return true;
     return admin.club === clubName;
 }
 
@@ -129,14 +123,13 @@ function attachAuthEventHandlers() {
             }
 
             showAlert(loginAlert, 'info', 'Authenticating...');
-
             const result = await login(email, password);
 
             if (result.success) {
                 showAlert(loginAlert, 'success', 'Login successful! Redirecting...');
                 setTimeout(() => {
                     window.location.href = 'adminpage.html';
-                }, 800);
+                }, 400);
             } else {
                 showAlert(loginAlert, 'danger', result.message);
             }
@@ -152,25 +145,19 @@ function attachAuthEventHandlers() {
     }
 
     if (window.location.pathname.includes('login.html')) {
-        if (isAuthenticated()) {
-            window.location.href = 'adminpage.html';
-        } else {
-            refreshAdminSession().then(admin => {
-                if (admin) {
-                    window.location.href = 'adminpage.html';
-                }
-            });
-        }
+        refreshAdminSession().then(admin => {
+            if (admin) {
+                window.location.href = 'adminpage.html';
+            }
+        });
     }
 }
 
 function showAlert(alertElement, type, message) {
     if (!alertElement) return;
-    
     alertElement.className = `alert alert-${type}`;
     alertElement.textContent = message;
     alertElement.classList.remove('d-none');
-    
     setTimeout(() => {
         alertElement.classList.add('d-none');
     }, 5000);
@@ -178,10 +165,6 @@ function showAlert(alertElement, type, message) {
 
 function bootstrapAuth() {
     attachAuthEventHandlers();
-
-    if (!isAuthenticated()) {
-        refreshAdminSession();
-    }
 }
 
 if (document.readyState === 'loading') {
@@ -189,7 +172,3 @@ if (document.readyState === 'loading') {
 } else {
     bootstrapAuth();
 }
-
-
-
-

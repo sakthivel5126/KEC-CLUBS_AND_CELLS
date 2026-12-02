@@ -1,0 +1,12 @@
+{
+  "name": "kec-clubs-and-cells",
+  "version": "1.0.0",
+  "description": "Kongu Engineering College Clubs & Cells Portal",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}

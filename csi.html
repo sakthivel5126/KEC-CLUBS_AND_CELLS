@@ -740,82 +740,77 @@
     });
 
     // Function to save registration data
-    function saveRegistration(registrationData) {
-      // Keep existing CSI-specific storage for this page
+    async function saveRegistration(registrationData) {
       let registrations = JSON.parse(localStorage.getItem('csi_registrations') || '[]');
       registrations.push(registrationData);
       localStorage.setItem('csi_registrations', JSON.stringify(registrations));
 
-      // Also push into shared club_registrations:csi so admin/coordinator dashboard can see it
       try {
-        const key = 'club_registrations:csi';
-        let clubRegs = [];
-        try {
-          clubRegs = JSON.parse(localStorage.getItem(key) || '[]');
-        } catch (_) {
-          clubRegs = [];
-        }
-
-        const entry = {
-          id: 'P' + Date.now(),
-          name: registrationData.fullName || '',
-          email: registrationData.email || '',
-          department: registrationData.department || '',
-          year: registrationData.year || '',
-          phone: registrationData.phone || '',
-          role: registrationData.role || 'Member',
-          club: 'csi',
-          status: 'Pending',
-          submittedAt: registrationData.registrationDate || new Date().toISOString()
-        };
-
-        clubRegs.push(entry);
-        localStorage.setItem(key, JSON.stringify(clubRegs));
-      } catch (e) {
-        console.log('Failed to sync CSI registration to admin dashboard store', e);
+        await fetch('api/members.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            clubSlug: 'csi',
+            name: registrationData.fullName || '',
+            email: registrationData.email || '',
+            department: registrationData.department || '',
+            year: registrationData.year || '',
+            phone: registrationData.phone || '',
+            role: registrationData.role || 'Member'
+          })
+        });
+      } catch (_) {
+        // Offline fallback
       }
-
-      console.log('Registration saved:', registrationData);
-      console.log('Total registrations:', registrations.length);
     }
 
-    // Load published data from admin panel - FIXED VERSION
-    function loadPublishedData() {
-      console.log("Loading published data...");
-      
-      // Try multiple possible storage keys to find the data
-      const possibleKeys = [
-        'public_csi',           // Public data key
-        'club_csi_data',        // Club data key
-        'csi_public_data'       // Alternative key
-      ];
-      
+    // Load published data from backend API (with localStorage fallback)
+    async function loadPublishedData() {
       let clubData = null;
-      
-      // Try each key until we find the data
-      for (const key of possibleKeys) {
-        const data = localStorage.getItem(key);
-        if (data) {
-          console.log(`Found data in key: ${key}`);
-          clubData = JSON.parse(data);
-          break;
+
+      try {
+        const [clubRes, evtRes, annRes, galRes] = await Promise.all([
+          fetch('api/clubs.php?slug=csi'),
+          fetch('api/events.php?published=1&clubSlug=csi'),
+          fetch('api/announcements.php?published=1&clubSlug=csi'),
+          fetch('api/gallery.php?published=1&clubSlug=csi')
+        ]);
+        const clubJson = await clubRes.json().catch(() => ({}));
+        if (clubRes.ok && clubJson.success && clubJson.club) {
+          const evtJson = await evtRes.json().catch(() => ({}));
+          const annJson = await annRes.json().catch(() => ({}));
+          const galJson = await galRes.json().catch(() => ({}));
+          clubData = {
+            ...clubJson.club,
+            events: (evtJson.events || []).map(e => ({
+              ...e,
+              date: (e.dateTime || '').slice(0, 10),
+              time: (e.dateTime || '').slice(11, 16),
+              participants: e.expectedParticipants
+            })),
+            announcements: annJson.announcements || [],
+            gallery: galJson.items || []
+          };
+        }
+      } catch (_) {}
+
+      if (!clubData) {
+        const possibleKeys = ['public_csi', 'club_csi_data', 'csi_public_data'];
+        for (const key of possibleKeys) {
+          const data = localStorage.getItem(key);
+          if (data) {
+            clubData = JSON.parse(data);
+            break;
+          }
         }
       }
-      
+
       if (!clubData) {
-        console.log("No club data found in localStorage. Checking all keys:");
-        // Debug: Show all localStorage keys
-        for (let i = 0; i < localStorage.length; i++) {
-          const key = localStorage.key(i);
-          console.log(`Key: ${key}`);
-        }
-        
         showNoDataMessage();
         return;
       }
 
-      // Check if club is published
-      if (clubData.published !== false) { // Allow true or undefined
+      if (clubData.published !== false) {
         updateClubInfo(clubData);
         loadEvents(clubData);
         loadAnnouncements(clubData);

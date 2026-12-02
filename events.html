@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>College Events</title>
+  <title>College Events - KEC Clubs &amp; Cells</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body class="events-page">
@@ -27,7 +28,7 @@
   <header class="bg-light text-dark text-center py-4">
     <div class="container">
       <h1 class="fw-bold">College Events</h1>
-      <p class="mb-0">View upcoming events. Authorized coordinators can add new events.</p>
+      <p class="mb-0">Explore upcoming, ongoing, and completed events across all KEC Clubs &amp; Cells.</p>
     </div>
   </header>
 
@@ -37,8 +38,26 @@
         <div class="col-12">
           <div class="card shadow">
             <div class="card-body">
-              <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="card-title mb-0">Upcoming Events</h5>
+              <div class="row g-2 align-items-center mb-3">
+                <div class="col-md-4">
+                  <h5 class="card-title mb-0">Published Events</h5>
+                </div>
+                <div class="col-md-3">
+                  <input type="text" id="eventsSearchInput" class="form-control form-control-sm" placeholder="Search events or clubs...">
+                </div>
+                <div class="col-md-3">
+                  <select id="eventsClubFilter" class="form-select form-select-sm">
+                    <option value="">All Clubs</option>
+                  </select>
+                </div>
+                <div class="col-md-2">
+                  <select id="eventsStatusFilter" class="form-select form-select-sm">
+                    <option value="">All Statuses</option>
+                    <option value="ongoing">Ongoing</option>
+                    <option value="upcoming">Upcoming</option>
+                    <option value="finished">Finished</option>
+                  </select>
+                </div>
               </div>
               <div class="table-responsive">
                 <table class="table table-striped align-middle" id="eventsTable">
@@ -58,7 +77,7 @@
                     </tr>
                   </thead>
                   <tbody id="eventsTbody">
-                    <!-- rows injected by events.js -->
+                    <tr><td colspan="11" class="text-center text-muted">Loading events...</td></tr>
                   </tbody>
                 </table>
               </div>
@@ -70,7 +89,6 @@
   </section>
 </main>
 
-
 <!-- View Event Modal -->
 <div class="modal fade" id="viewEventModal" tabindex="-1" aria-labelledby="viewEventLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
@@ -80,13 +98,15 @@
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
-        <dl class="row">
+        <dl class="row mb-0">
           <dt class="col-sm-4">Club</dt>
           <dd class="col-sm-8" id="viewEventClub">-</dd>
           <dt class="col-sm-4">Event</dt>
           <dd class="col-sm-8" id="viewEventName">-</dd>
           <dt class="col-sm-4">Description</dt>
           <dd class="col-sm-8" id="viewEventDescription">-</dd>
+          <dt class="col-sm-4">Venue</dt>
+          <dd class="col-sm-8" id="viewEventVenue">-</dd>
           <dt class="col-sm-4">Date</dt>
           <dd class="col-sm-8" id="viewEventDate">-</dd>
           <dt class="col-sm-4">Time</dt>
@@ -97,12 +117,37 @@
           <dd class="col-sm-8" id="viewEventStatuses">-</dd>
           <dt class="col-sm-4">Who can participate</dt>
           <dd class="col-sm-8" id="viewEventAudience">-</dd>
-          <dt class="col-sm-4">Registration Link</dt>
-          <dd class="col-sm-8" id="viewEventRegLink"><a href="#" target="_blank" rel="noopener">Open Form</a></dd>
         </dl>
       </div>
       <div class="modal-footer">
+        <button type="button" class="btn btn-primary d-none" id="viewModalRegisterBtn">Register Now</button>
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Dynamic Event Registration Modal -->
+<div class="modal fade" id="registerEventModal" tabindex="-1" aria-labelledby="registerEventLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <h5 class="modal-title" id="registerEventLabel">Event Registration</h5>
+          <small class="text-muted" id="registerEventSubtitle"></small>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div id="registerEventAlert" class="alert d-none" role="alert"></div>
+        <form id="dynamicEventRegistrationForm">
+          <input type="hidden" id="regModalEventId" value="">
+          <div id="dynamicRegistrationFields" class="row g-3"></div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary" id="submitEventRegistrationBtn">Submit Registration</button>
       </div>
     </div>
   </div>
@@ -110,13 +155,9 @@
 
 <footer class="bg-dark text-white text-center py-3">
   <p class="mb-0">&copy; <span id="year"></span> Kongu Engineering College. Events</p>
-  </footer>
+</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-
-
 <script src="events.js"></script>
 </body>
 </html>
-
-

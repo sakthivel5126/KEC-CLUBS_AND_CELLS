@@ -16,8 +16,8 @@ switch ($method) {
 
     case 'POST':
         $data = get_request_data();
-        $email = trim($data['email'] ?? '');
-        $password = trim($data['password'] ?? '');
+        $email = strtolower(trim((string)($data['email'] ?? '')));
+        $password = (string)($data['password'] ?? '');
 
         if (!$email || !$password) {
             send_json(400, [
@@ -25,125 +25,46 @@ switch ($method) {
                 'message' => 'Email and password are required.',
             ]);
         }
-        
-        // For superadmin@kec.edu with password 123456, always allow
-        if (strtolower($email) === 'superadmin@kec.edu' && $password === '123456') {
-            $mysqli = get_db_connection();
-            $mysqli->query("CREATE TABLE IF NOT EXISTS `admins` (
-                `id` INT AUTO_INCREMENT PRIMARY KEY,
-                `email` VARCHAR(255) NOT NULL UNIQUE,
-                `name` VARCHAR(255) NOT NULL,
-                `role` ENUM('super_admin', 'sub_admin') NOT NULL DEFAULT 'sub_admin',
-                `club` VARCHAR(255) NULL,
-                `password_hash` VARCHAR(255) NOT NULL,
-                `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
-            
-            // Get or create admin
-            $stmt = $mysqli->prepare('SELECT id, email, name, role, club FROM admins WHERE email = ? LIMIT 1');
-            $stmt->bind_param('s', $email);
-            $stmt->execute();
-            $result = $stmt->get_result();
-            $adminRow = $result->fetch_assoc();
-            $stmt->close();
-            
-            if (!$adminRow) {
-                $defaultHash = password_hash('123456', PASSWORD_BCRYPT);
-                $insertStmt = $mysqli->prepare('INSERT INTO admins (email, name, role, password_hash) VALUES (?, ?, ?, ?)');
-                $name = 'Super Admin';
-                $role = 'super_admin';
-                $insertStmt->bind_param('ssss', $email, $name, $role, $defaultHash);
-                $insertStmt->execute();
-                $adminId = $insertStmt->insert_id;
-                $insertStmt->close();
-                
-                $adminPayload = [
-                    'id' => (int)$adminId,
-                    'email' => $email,
-                    'name' => $name,
-                    'role' => $role,
-                    'club' => null,
-                ];
-            } else {
-                $adminPayload = [
-                    'id' => (int)$adminRow['id'],
-                    'email' => $adminRow['email'],
-                    'name' => $adminRow['name'],
-                    'role' => $adminRow['role'],
-                    'club' => $adminRow['club'],
-                ];
-            }
-            
-            $mysqli->close();
-            $_SESSION['admin'] = $adminPayload;
-            send_json(200, [
-                'success' => true,
-                'admin' => $adminPayload,
-            ]);
-        }
 
         $mysqli = get_db_connection();
-        
-        // Create admins table if it doesn't exist
-        $mysqli->query("CREATE TABLE IF NOT EXISTS `admins` (
-            `id` INT AUTO_INCREMENT PRIMARY KEY,
-            `email` VARCHAR(255) NOT NULL UNIQUE,
-            `name` VARCHAR(255) NOT NULL,
-            `role` ENUM('super_admin', 'sub_admin') NOT NULL DEFAULT 'sub_admin',
-            `club` VARCHAR(255) NULL,
-            `password_hash` VARCHAR(255) NOT NULL,
-            `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
-        
-        // Get admin - use case-insensitive search
+
+        // Ensure default superadmin exists if admins table was newly created empty
         $stmt = $mysqli->prepare('SELECT id, email, name, password_hash, role, club FROM admins WHERE LOWER(email) = LOWER(?) LIMIT 1');
         if (!$stmt) {
             $mysqli->close();
             send_json(500, [
                 'success' => false,
-                'message' => 'Failed to prepare statement: ' . $mysqli->error,
+                'message' => 'Failed to prepare statement.',
             ]);
         }
 
         $stmt->bind_param('s', $email);
-        if (!$stmt->execute()) {
-            $error = $stmt->error;
-            $stmt->close();
-            $mysqli->close();
-            send_json(500, [
-                'success' => false,
-                'message' => 'Database query failed: ' . $error,
-            ]);
-        }
-        
+        $stmt->execute();
         $result = $stmt->get_result();
         $adminRow = $result->fetch_assoc();
         $stmt->close();
 
-        // If admin doesn't exist, create it
-        if (!$adminRow) {
+        if (!$adminRow && $email === 'superadmin@kec.edu' && $password === '123456') {
             $defaultHash = password_hash('123456', PASSWORD_BCRYPT);
-            $defaultName = 'Super Admin';
-            $defaultRole = 'super_admin';
+            $name = 'Super Admin';
+            $role = 'super_admin';
             $insertStmt = $mysqli->prepare('INSERT INTO admins (email, name, role, password_hash) VALUES (?, ?, ?, ?)');
-            $insertStmt->bind_param('ssss', $email, $defaultName, $defaultRole, $defaultHash);
-            if ($insertStmt->execute()) {
-                $insertId = $insertStmt->insert_id;
-                $insertStmt->close();
-                
-                // Get the newly created admin
-                $stmt2 = $mysqli->prepare('SELECT id, email, name, password_hash, role, club FROM admins WHERE id = ? LIMIT 1');
-                $stmt2->bind_param('i', $insertId);
-                $stmt2->execute();
-                $result2 = $stmt2->get_result();
-                $adminRow = $result2->fetch_assoc();
-                $stmt2->close();
-            } else {
+            if ($insertStmt) {
+                $insertStmt->bind_param('ssss', $email, $name, $role, $defaultHash);
+                if ($insertStmt->execute()) {
+                    $adminRow = [
+                        'id' => $insertStmt->insert_id,
+                        'email' => $email,
+                        'name' => $name,
+                        'role' => $role,
+                        'club' => null,
+                        'password_hash' => $defaultHash,
+                    ];
+                }
                 $insertStmt->close();
             }
         }
 
-        // If still no admin row, something went wrong
         if (!$adminRow) {
             $mysqli->close();
             send_json(401, [
@@ -152,18 +73,13 @@ switch ($method) {
             ]);
         }
 
-        // Password check - accept 123456 directly
+        $storedHash = trim((string)($adminRow['password_hash'] ?? ''));
         $isValid = false;
-        if ($password === '123456') {
-            $isValid = true;
-        } else {
-            $storedHash = trim((string)($adminRow['password_hash'] ?? ''));
-            if ($storedHash !== '') {
-                if (str_starts_with($storedHash, '$2y$') || str_starts_with($storedHash, '$2a$')) {
-                    $isValid = password_verify($password, $storedHash);
-                } else {
-                    $isValid = ($storedHash === $password);
-                }
+        if ($storedHash !== '') {
+            if (str_starts_with($storedHash, '$2y$') || str_starts_with($storedHash, '$2a$')) {
+                $isValid = password_verify($password, $storedHash);
+            } else {
+                $isValid = hash_equals($storedHash, $password);
             }
         }
 
@@ -184,11 +100,75 @@ switch ($method) {
         ];
 
         $mysqli->close();
-        
         $_SESSION['admin'] = $adminPayload;
         send_json(200, [
             'success' => true,
             'admin' => $adminPayload,
+        ]);
+
+    case 'PUT':
+    case 'PATCH':
+        $sessionAdmin = require_admin_session();
+        $data = get_request_data();
+        $adminId = (int)$sessionAdmin['id'];
+
+        $mysqli = get_db_connection();
+        $stmt = $mysqli->prepare('SELECT id, email, name, password_hash, role, club FROM admins WHERE id = ? LIMIT 1');
+        $stmt->bind_param('i', $adminId);
+        $stmt->execute();
+        $adminRow = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+
+        if (!$adminRow) {
+            $mysqli->close();
+            send_json(404, ['success' => false, 'message' => 'Admin account not found.']);
+        }
+
+        $name = isset($data['name']) ? trim((string)$data['name']) : $adminRow['name'];
+        $email = isset($data['email']) ? strtolower(trim((string)$data['email'])) : $adminRow['email'];
+        $currentPassword = (string)($data['currentPassword'] ?? '');
+        $newPassword = (string)($data['newPassword'] ?? '');
+
+        if (!$name || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $mysqli->close();
+            send_json(422, ['success' => false, 'message' => 'Valid name and email are required.']);
+        }
+
+        $newHash = $adminRow['password_hash'];
+        if ($newPassword !== '') {
+            if (strlen($newPassword) < 6) {
+                $mysqli->close();
+                send_json(422, ['success' => false, 'message' => 'New password must be at least 6 characters.']);
+            }
+            $storedHash = trim((string)$adminRow['password_hash']);
+            $currentOk = str_starts_with($storedHash, '$2y$') || str_starts_with($storedHash, '$2a$')
+                ? password_verify($currentPassword, $storedHash)
+                : hash_equals($storedHash, $currentPassword);
+            if (!$currentOk) {
+                $mysqli->close();
+                send_json(401, ['success' => false, 'message' => 'Current password is incorrect.']);
+            }
+            $newHash = password_hash($newPassword, PASSWORD_BCRYPT);
+        }
+
+        $updateStmt = $mysqli->prepare('UPDATE admins SET name = ?, email = ?, password_hash = ? WHERE id = ?');
+        $updateStmt->bind_param('sssi', $name, $email, $newHash, $adminId);
+        if (!$updateStmt->execute()) {
+            $code = $updateStmt->errno === 1062 ? 409 : 500;
+            $updateStmt->close();
+            $mysqli->close();
+            send_json($code, ['success' => false, 'message' => 'Failed to update account settings.']);
+        }
+        $updateStmt->close();
+        $mysqli->close();
+
+        $_SESSION['admin']['name'] = $name;
+        $_SESSION['admin']['email'] = $email;
+
+        send_json(200, [
+            'success' => true,
+            'admin' => $_SESSION['admin'],
+            'message' => 'Account settings updated.',
         ]);
 
     case 'DELETE':
@@ -202,7 +182,7 @@ switch ($method) {
         ]);
 
     default:
-        header('Allow: GET, POST, DELETE');
+        header('Allow: GET, POST, PUT, PATCH, DELETE');
         send_json(405, [
             'success' => false,
             'message' => 'Method not allowed.',

@@ -27,10 +27,7 @@ switch ($method) {
 
     default:
         header('Allow: GET, POST, PUT, PATCH, DELETE, OPTIONS');
-        send_json(405, [
-            'success' => false,
-            'message' => 'Method not allowed',
-        ]);
+        send_json(405, ['success' => false, 'message' => 'Method not allowed']);
 }
 
 function handle_get_events(): void
@@ -39,19 +36,41 @@ function handle_get_events(): void
     $events = [];
 
     if (isset($_GET['id'])) {
-        $id = (int) $_GET['id'];
-        $stmt = $mysqli->prepare('SELECT e.*, c.name as club_name, c.slug as club_slug FROM events e LEFT JOIN clubs c ON e.club_id = c.id WHERE e.id = ? LIMIT 1');
+        $id = (int)$_GET['id'];
+        $stmt = $mysqli->prepare('SELECT e.*, c.name as club_name, c.slug as club_slug, (SELECT COUNT(*) FROM event_registrations r WHERE r.event_id = e.id) as registration_count FROM events e LEFT JOIN clubs c ON e.club_id = c.id WHERE e.id = ? LIMIT 1');
         $stmt->bind_param('i', $id);
     } else {
-        $publishedOnly = isset($_GET['published']) && $_GET['published'] === '1';
-        if ($publishedOnly) {
-            $stmt = $mysqli->prepare('SELECT e.*, c.name as club_name, c.slug as club_slug FROM events e LEFT JOIN clubs c ON e.club_id = c.id WHERE e.published = 1 ORDER BY e.event_datetime DESC');
-        } else {
-            $stmt = $mysqli->prepare('SELECT e.*, c.name as club_name, c.slug as club_slug FROM events e LEFT JOIN clubs c ON e.club_id = c.id ORDER BY e.event_datetime DESC');
+        $conditions = [];
+        $params = [];
+        $types = '';
+
+        if (isset($_GET['published']) && $_GET['published'] === '1') {
+            $conditions[] = 'e.published = 1';
+        }
+        if (isset($_GET['clubId']) && (int)$_GET['clubId'] > 0) {
+            $conditions[] = 'e.club_id = ?';
+            $params[] = (int)$_GET['clubId'];
+            $types .= 'i';
+        } elseif (!empty($_GET['clubSlug'])) {
+            $conditions[] = 'LOWER(c.slug) = LOWER(?)';
+            $params[] = trim((string)$_GET['clubSlug']);
+            $types .= 's';
+        }
+
+        $sql = 'SELECT e.*, c.name as club_name, c.slug as club_slug, (SELECT COUNT(*) FROM event_registrations r WHERE r.event_id = e.id) as registration_count FROM events e LEFT JOIN clubs c ON e.club_id = c.id';
+        if (!empty($conditions)) {
+            $sql .= ' WHERE ' . implode(' AND ', $conditions);
+        }
+        $sql .= ' ORDER BY e.event_datetime DESC';
+
+        $stmt = $mysqli->prepare($sql);
+        if ($stmt && !empty($params)) {
+            $stmt->bind_param($types, ...$params);
         }
     }
 
     if (!$stmt) {
+        $mysqli->close();
         send_json(500, ['success' => false, 'message' => 'Failed to prepare SQL statement']);
     }
 
@@ -60,12 +79,8 @@ function handle_get_events(): void
 
     while ($row = $result->fetch_assoc()) {
         $registrationDue = $row['registration_due'] ?? null;
-        $row['eventStatus'] = determine_event_status($row['event_datetime'], $registrationDue ?? $row['event_datetime']);
-        if ($registrationDue) {
-            $row['registrationStatus'] = determine_registration_status($registrationDue);
-        } else {
-            $row['registrationStatus'] = 'open';
-        }
+        $row['eventStatus'] = determine_event_status($row['event_datetime'], $registrationDue);
+        $row['registrationStatus'] = determine_registration_status($registrationDue, $row['event_datetime']);
         $events[] = format_event_row($row);
     }
 
@@ -87,62 +102,49 @@ function handle_create_event(): void
     $admin = require_admin_session();
     $data = get_request_data();
 
-    $validated = validate_event_payload($data);
+    $validated = validate_event_payload($data, false);
     if (!$validated['success']) {
         send_json(422, $validated);
     }
 
     $mysqli = get_db_connection();
-    
-    // Get or resolve club_id from club slug or name
-    $clubId = $validated['data']['clubId'] ?? null;
-    if (!$clubId && isset($validated['data']['clubSlug'])) {
-        $clubSlug = $validated['data']['clubSlug'];
-        $clubStmt = $mysqli->prepare('SELECT id FROM clubs WHERE slug = ? LIMIT 1');
-        $clubStmt->bind_param('s', $clubSlug);
-        $clubStmt->execute();
-        $clubResult = $clubStmt->get_result();
-        $clubRow = $clubResult->fetch_assoc();
-        $clubStmt->close();
-        if ($clubRow) {
-            $clubId = (int)$clubRow['id'];
-        }
-    }
-    
-    if (!$clubId) {
+    $club = resolve_club_row($mysqli, $validated['data']['clubId'] ?? null, $validated['data']['clubSlug'] ?? null);
+    if (!$club) {
         $mysqli->close();
         send_json(400, ['success' => false, 'message' => 'Invalid club. Club ID or slug is required.']);
     }
 
-    $stmt = $mysqli->prepare('INSERT INTO events (club_id, title, description, venue, audience, event_datetime, registration_due, form_schema, published, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
-
-    if (!$stmt) {
+    if (!is_authorized_for_club($admin, $club)) {
         $mysqli->close();
-        send_json(500, ['success' => false, 'message' => 'Failed to prepare SQL statement', 'error' => $mysqli->error]);
+        send_json(403, ['success' => false, 'message' => 'You do not have permission to create events for this club']);
     }
 
-    $title = $validated['data']['title'];
-    $description = $validated['data']['description'];
-    $venue = $validated['data']['venue'] ?? '';
-    $audience = $validated['data']['audience'] ?? 'both';
-    $eventDatetime = $validated['data']['eventDateTime'];
-    $registrationDue = $validated['data']['registrationDueDate'] ?? null;
-    $formSchema = json_encode($validated['data']['formSchema']);
-    $published = isset($validated['data']['published']) ? (int)$validated['data']['published'] : 0;
-    $createdById = $admin['id'] ?? null;
+    $clubId = (int)$club['id'];
+    $stmt = $mysqli->prepare('INSERT INTO events (club_id, title, description, venue, audience, event_datetime, end_time, registration_due, expected_participants, registration_url, form_schema, published, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+    if (!$stmt) {
+        $mysqli->close();
+        send_json(500, ['success' => false, 'message' => 'Failed to prepare SQL statement']);
+    }
+
+    $d = $validated['data'];
+    $title = $d['title'];
+    $description = $d['description'];
+    $venue = $d['venue'] ?? '';
+    $audience = $d['audience'] ?? 'both';
+    $eventDatetime = $d['eventDateTime'];
+    $endTime = $d['endTime'] ?? null;
+    $registrationDue = $d['registrationDueDate'] ?? $eventDatetime;
+    $expectedParticipants = $d['expectedParticipants'] ?? 50;
+    $registrationUrl = $d['registrationUrl'] ?? null;
+    $formSchema = json_encode($d['formSchema']);
+    $published = isset($d['published']) ? (int)$d['published'] : 0;
+    $createdById = (int)($admin['id'] ?? 0) ?: null;
 
     $stmt->bind_param(
-        'isssssssii',
-        $clubId,
-        $title,
-        $description,
-        $venue,
-        $audience,
-        $eventDatetime,
-        $registrationDue,
-        $formSchema,
-        $published,
-        $createdById
+        'isssssssisssi',
+        $clubId, $title, $description, $venue, $audience,
+        $eventDatetime, $endTime, $registrationDue, $expectedParticipants,
+        $registrationUrl, $formSchema, $published, $createdById
     );
 
     if (!$stmt->execute()) {
@@ -163,14 +165,9 @@ function handle_create_event(): void
 function handle_update_event(): void
 {
     $admin = require_admin_session();
-    $raw = file_get_contents('php://input');
-    $data = json_decode($raw, true);
+    $data = get_request_data();
 
-    if (!is_array($data)) {
-        $data = [];
-    }
-
-    $id = isset($_GET['id']) ? (int) $_GET['id'] : (int) ($data['id'] ?? 0);
+    $id = isset($_GET['id']) ? (int)$_GET['id'] : (int)($data['id'] ?? 0);
     if ($id <= 0) {
         send_json(400, ['success' => false, 'message' => 'Event ID is required for updates']);
     }
@@ -193,50 +190,36 @@ function handle_update_event(): void
         send_json(422, $validated);
     }
 
-    // Build dynamic UPDATE query based on provided fields
+    $d = $validated['data'];
     $updates = [];
     $params = [];
     $types = '';
 
-    if (isset($validated['data']['title'])) {
-        $updates[] = 'title = ?';
-        $params[] = $validated['data']['title'];
-        $types .= 's';
+    $fields = [
+        'title' => ['col' => 'title', 'type' => 's'],
+        'description' => ['col' => 'description', 'type' => 's'],
+        'venue' => ['col' => 'venue', 'type' => 's'],
+        'audience' => ['col' => 'audience', 'type' => 's'],
+        'eventDateTime' => ['col' => 'event_datetime', 'type' => 's'],
+        'endTime' => ['col' => 'end_time', 'type' => 's'],
+        'registrationDueDate' => ['col' => 'registration_due', 'type' => 's'],
+        'expectedParticipants' => ['col' => 'expected_participants', 'type' => 'i'],
+        'registrationUrl' => ['col' => 'registration_url', 'type' => 's'],
+        'published' => ['col' => 'published', 'type' => 'i'],
+    ];
+
+    foreach ($fields as $key => $meta) {
+        if (array_key_exists($key, $d)) {
+            $updates[] = "{$meta['col']} = ?";
+            $params[] = $key === 'published' ? (int)$d[$key] : $d[$key];
+            $types .= $meta['type'];
+        }
     }
-    if (isset($validated['data']['description'])) {
-        $updates[] = 'description = ?';
-        $params[] = $validated['data']['description'];
-        $types .= 's';
-    }
-    if (isset($validated['data']['venue'])) {
-        $updates[] = 'venue = ?';
-        $params[] = $validated['data']['venue'];
-        $types .= 's';
-    }
-    if (isset($validated['data']['audience'])) {
-        $updates[] = 'audience = ?';
-        $params[] = $validated['data']['audience'];
-        $types .= 's';
-    }
-    if (isset($validated['data']['eventDateTime'])) {
-        $updates[] = 'event_datetime = ?';
-        $params[] = $validated['data']['eventDateTime'];
-        $types .= 's';
-    }
-    if (isset($validated['data']['registrationDueDate'])) {
-        $updates[] = 'registration_due = ?';
-        $params[] = $validated['data']['registrationDueDate'];
-        $types .= 's';
-    }
-    if (isset($validated['data']['formSchema'])) {
+
+    if (array_key_exists('formSchema', $d)) {
         $updates[] = 'form_schema = ?';
-        $params[] = json_encode($validated['data']['formSchema']);
+        $params[] = json_encode($d['formSchema']);
         $types .= 's';
-    }
-    if (isset($validated['data']['published'])) {
-        $updates[] = 'published = ?';
-        $params[] = (int)$validated['data']['published'];
-        $types .= 'i';
     }
 
     if (empty($updates)) {
@@ -250,12 +233,6 @@ function handle_update_event(): void
 
     $sql = 'UPDATE events SET ' . implode(', ', $updates) . ' WHERE id = ?';
     $stmt = $mysqli->prepare($sql);
-
-    if (!$stmt) {
-        $mysqli->close();
-        send_json(500, ['success' => false, 'message' => 'Failed to prepare SQL statement', 'error' => $mysqli->error]);
-    }
-
     $stmt->bind_param($types, ...$params);
 
     if (!$stmt->execute()) {
@@ -275,7 +252,7 @@ function handle_update_event(): void
 function handle_delete_event(): void
 {
     $admin = require_admin_session();
-    $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
+    $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
     if ($id <= 0) {
         send_json(400, ['success' => false, 'message' => 'Event ID is required for deletion']);
     }
@@ -283,20 +260,21 @@ function handle_delete_event(): void
     $mysqli = get_db_connection();
     $event = get_event_row($mysqli, $id);
     if (!$event) {
+        $mysqli->close();
         send_json(404, ['success' => false, 'message' => 'Event not found']);
     }
 
     if (!is_authorized_for_event($admin, $event)) {
+        $mysqli->close();
         send_json(403, ['success' => false, 'message' => 'You do not have permission to delete this event']);
     }
 
     $stmt = $mysqli->prepare('DELETE FROM events WHERE id = ? LIMIT 1');
-    if (!$stmt) {
-        send_json(500, ['success' => false, 'message' => 'Failed to prepare SQL statement']);
-    }
     $stmt->bind_param('i', $id);
     if (!$stmt->execute()) {
-        send_json(500, ['success' => false, 'message' => 'Failed to delete event', 'error' => $stmt->error]);
+        $stmt->close();
+        $mysqli->close();
+        send_json(500, ['success' => false, 'message' => 'Failed to delete event']);
     }
 
     $stmt->close();
@@ -310,131 +288,94 @@ function validate_event_payload(array $payload, bool $isUpdate = false): array
     $data = [];
     $errors = [];
 
-    // For updates, fields are optional; for creates, some are required
     if (!$isUpdate) {
-        $title = trim($payload['title'] ?? '');
-        $description = trim($payload['description'] ?? '');
+        $title = trim((string)($payload['title'] ?? ''));
+        $description = trim((string)($payload['description'] ?? ''));
         $eventDate = normalize_datetime($payload['eventDateTime'] ?? null);
-        $formSchema = $payload['formSchema'] ?? null;
+        $formSchema = $payload['formSchema'] ?? ['includeDefaults' => true, 'customFields' => []];
         $clubId = isset($payload['clubId']) ? (int)$payload['clubId'] : null;
-        $clubSlug = trim($payload['clubSlug'] ?? '');
+        $clubSlug = trim((string)($payload['clubSlug'] ?? ''));
 
-        if (!$title) {
-            $errors[] = 'Title is required';
-        } else {
-            $data['title'] = $title;
-        }
+        if (!$title) $errors[] = 'Title is required';
+        else $data['title'] = $title;
 
-        if (!$description) {
-            $errors[] = 'Description is required';
-        } else {
-            $data['description'] = $description;
-        }
+        if (!$description) $errors[] = 'Description is required';
+        else $data['description'] = $description;
 
-        if (!$eventDate) {
-            $errors[] = 'Event date/time is required';
-        } else {
-            $data['eventDateTime'] = $eventDate;
-        }
+        if (!$eventDate) $errors[] = 'Event date/time is required';
+        else $data['eventDateTime'] = $eventDate;
 
-        if (!$formSchema || !is_array($formSchema)) {
-            $errors[] = 'Form schema is required and must be a valid array';
-        } else {
-            $data['formSchema'] = $formSchema;
-        }
+        if (!is_array($formSchema)) $errors[] = 'Form schema must be a valid object';
+        else $data['formSchema'] = $formSchema;
 
         if (!$clubId && !$clubSlug) {
             $errors[] = 'Club ID or slug is required';
         } else {
-            if ($clubId) {
-                $data['clubId'] = $clubId;
-            }
-            if ($clubSlug) {
-                $data['clubSlug'] = $clubSlug;
-            }
+            if ($clubId) $data['clubId'] = $clubId;
+            if ($clubSlug) $data['clubSlug'] = $clubSlug;
         }
     } else {
-        // For updates, only validate provided fields
-        if (isset($payload['title'])) {
-            $title = trim($payload['title']);
-            if (!$title) {
-                $errors[] = 'Title cannot be empty';
-            } else {
-                $data['title'] = $title;
-            }
+        if (array_key_exists('title', $payload)) {
+            $title = trim((string)$payload['title']);
+            if (!$title) $errors[] = 'Title cannot be empty';
+            else $data['title'] = $title;
         }
-
-        if (isset($payload['description'])) {
-            $data['description'] = trim($payload['description']);
+        if (array_key_exists('description', $payload)) {
+            $data['description'] = trim((string)$payload['description']);
         }
-
-        if (isset($payload['eventDateTime'])) {
+        if (array_key_exists('eventDateTime', $payload)) {
             $eventDate = normalize_datetime($payload['eventDateTime']);
-            if (!$eventDate) {
-                $errors[] = 'Invalid event date/time format';
-            } else {
-                $data['eventDateTime'] = $eventDate;
-            }
+            if (!$eventDate) $errors[] = 'Invalid event date/time format';
+            else $data['eventDateTime'] = $eventDate;
         }
-
-        if (isset($payload['formSchema'])) {
-            if (!is_array($payload['formSchema'])) {
-                $errors[] = 'Form schema must be a valid array';
-            } else {
-                $data['formSchema'] = $payload['formSchema'];
-            }
+        if (array_key_exists('formSchema', $payload)) {
+            if (!is_array($payload['formSchema'])) $errors[] = 'Form schema must be valid';
+            else $data['formSchema'] = $payload['formSchema'];
         }
     }
 
-    // Optional fields (for both create and update)
-    if (isset($payload['venue'])) {
-        $data['venue'] = trim($payload['venue']);
+    if (array_key_exists('venue', $payload)) {
+        $data['venue'] = trim((string)$payload['venue']);
     }
-
-    if (isset($payload['audience'])) {
-        $audience = strtolower(trim($payload['audience']));
-        if (in_array($audience, ['students', 'staff', 'both'])) {
+    if (array_key_exists('endTime', $payload)) {
+        $data['endTime'] = trim((string)$payload['endTime']) ?: null;
+    }
+    if (array_key_exists('expectedParticipants', $payload)) {
+        $data['expectedParticipants'] = max(1, (int)$payload['expectedParticipants']);
+    }
+    if (array_key_exists('registrationUrl', $payload)) {
+        $data['registrationUrl'] = trim((string)$payload['registrationUrl']) ?: null;
+    }
+    if (array_key_exists('audience', $payload)) {
+        $audience = strtolower(trim((string)$payload['audience']));
+        if (in_array($audience, ['students', 'staff', 'both', 'kec_only', 'outside_only'], true)) {
             $data['audience'] = $audience;
         } else {
-            $errors[] = 'Audience must be one of: students, staff, both';
+            $errors[] = 'Invalid audience value';
         }
     }
-
-    if (isset($payload['registrationDueDate'])) {
-        $registrationDue = normalize_datetime($payload['registrationDueDate']);
-        $data['registrationDueDate'] = $registrationDue;
+    if (array_key_exists('registrationDueDate', $payload)) {
+        $data['registrationDueDate'] = normalize_datetime($payload['registrationDueDate']);
     }
-
-    if (isset($payload['published'])) {
+    if (array_key_exists('published', $payload)) {
         $data['published'] = (bool)$payload['published'];
     }
 
     if (!empty($errors)) {
-        return [
-            'success' => false,
-            'message' => implode('. ', $errors),
-        ];
+        return ['success' => false, 'message' => implode('. ', $errors)];
     }
 
-    return [
-        'success' => true,
-        'data' => $data,
-    ];
+    return ['success' => true, 'data' => $data];
 }
 
 function get_event_row(mysqli $mysqli, int $id): ?array
 {
     $stmt = $mysqli->prepare('SELECT e.*, c.name as club_name, c.slug as club_slug FROM events e LEFT JOIN clubs c ON e.club_id = c.id WHERE e.id = ? LIMIT 1');
-    if (!$stmt) {
-        return null;
-    }
-
+    if (!$stmt) return null;
     $stmt->bind_param('i', $id);
     $stmt->execute();
-    $result = $stmt->get_result();
-    $row = $result->fetch_assoc() ?: null;
+    $row = $stmt->get_result()->fetch_assoc() ?: null;
     $stmt->close();
-
     return $row;
 }
 
@@ -445,29 +386,23 @@ function is_authorized_for_event(array $admin, array $event): bool
     }
 
     $adminId = (int)($admin['id'] ?? 0);
-    $eventCreatorId = (int)($event['created_by'] ?? 0);
-    if ($adminId && $adminId === $eventCreatorId) {
+    if ($adminId && $adminId === (int)($event['created_by'] ?? 0)) {
         return true;
     }
 
-    // Check if admin's club matches event's club
-    $adminClub = strtolower(trim($admin['club'] ?? ''));
-    $eventClubSlug = strtolower(trim($event['club_slug'] ?? ''));
-    $eventClubName = strtolower(trim($event['club_name'] ?? ''));
+    $adminClub = strtolower(trim((string)($admin['club'] ?? '')));
+    $eventClubSlug = strtolower(trim((string)($event['club_slug'] ?? '')));
+    $eventClubName = strtolower(trim((string)($event['club_name'] ?? '')));
 
-    if ($adminClub && ($adminClub === $eventClubSlug || $adminClub === $eventClubName)) {
-        return true;
-    }
-
-    return false;
+    return $adminClub !== '' && ($adminClub === $eventClubSlug || $adminClub === $eventClubName);
 }
 
 function format_event_row(array $row): array
 {
-    $formSchema = null;
-    if (isset($row['form_schema'])) {
+    $formSchema = ['includeDefaults' => true, 'customFields' => []];
+    if (!empty($row['form_schema'])) {
         $decoded = json_decode($row['form_schema'], true);
-        if (json_last_error() === JSON_ERROR_NONE) {
+        if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
             $formSchema = $decoded;
         }
     }
@@ -479,10 +414,14 @@ function format_event_row(array $row): array
         'clubSlug' => $row['club_slug'] ?? null,
         'title' => $row['title'],
         'description' => $row['description'],
-        'venue' => $row['venue'] ?? null,
+        'venue' => $row['venue'] ?? '',
         'audience' => $row['audience'] ?? 'both',
         'dateTime' => $row['event_datetime'],
+        'endTime' => $row['end_time'] ?? null,
         'registrationDueDate' => $row['registration_due'] ?? null,
+        'expectedParticipants' => (int)($row['expected_participants'] ?? 50),
+        'registrationUrl' => $row['registration_url'] ?? null,
+        'registrationCount' => (int)($row['registration_count'] ?? 0),
         'formSchema' => $formSchema,
         'published' => (bool)($row['published'] ?? false),
         'eventStatus' => $row['eventStatus'] ?? null,

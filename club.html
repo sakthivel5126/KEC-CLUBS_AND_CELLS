@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Club Portal - KEC Clubs &amp; Cells</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="home-page">
+<main>
+  <nav class="navbar navbar-expand-lg navbar-dark bg-light shadow">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">
+        <img src="college-logo.jpg" alt="College Logo" width="40" height="40" class="me-2 rounded-circle" />
+        <span style="color: black;">Kongu Engineering College</span>
+      </a>
+      <div class="ms-auto d-flex gap-2">
+        <a href="index.html" class="btn btn-outline-dark">All Clubs</a>
+        <a href="events.html" class="btn btn-outline-dark">Events</a>
+        <a href="announcements.html" class="btn btn-outline-dark">Announcements</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="bg-light text-dark text-center py-5">
+    <div class="container">
+      <img id="clubLogoImg" src="college-logo.jpg" alt="Club Logo" class="rounded-circle shadow mb-3" style="width: 120px; height: 120px; object-fit: cover; border: 4px solid #fff;">
+      <h1 class="fw-bold" id="clubTitle">Loading Club...</h1>
+      <p class="lead mb-3" id="clubDescription"></p>
+      <a href="#join-club" class="btn btn-primary" id="openRegBtn">Join This Club</a>
+    </div>
+  </header>
+
+  <section class="py-5 bg-white">
+    <div class="container">
+      <div class="row g-4 mb-5">
+        <div class="col-md-4">
+          <div class="card shadow-sm h-100">
+            <div class="card-body">
+              <h5 class="card-title"><i class="bi bi-person-badge me-2 text-primary"></i>Faculty Coordinator</h5>
+              <p class="mb-1 fw-semibold" id="clubFacultyName">-</p>
+              <p class="mb-1 small text-muted" id="clubFacultyDept"></p>
+              <p class="mb-0 small text-muted" id="clubFacultyPhone"></p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card shadow-sm h-100">
+            <div class="card-body">
+              <h5 class="card-title"><i class="bi bi-mortarboard me-2 text-success"></i>Student Coordinator</h5>
+              <p class="mb-1 fw-semibold" id="clubStudentName">-</p>
+              <p class="mb-1 small text-muted" id="clubStudentDept"></p>
+              <p class="mb-0 small text-muted" id="clubStudentPhone"></p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card shadow-sm h-100">
+            <div class="card-body">
+              <h5 class="card-title"><i class="bi bi-envelope me-2 text-info"></i>Contact</h5>
+              <p class="mb-2" id="clubContactEmail">-</p>
+              <div id="clubSocialLinks" class="d-flex gap-2"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="fw-bold mb-3">Upcoming Events</h3>
+      <div class="row g-4 mb-5" id="clubEventsGrid">
+        <div class="col-12"><p class="text-muted">Loading events...</p></div>
+      </div>
+
+      <h3 class="fw-bold mb-3">Announcements</h3>
+      <div class="row g-4 mb-5" id="clubAnnouncementsGrid">
+        <div class="col-12"><p class="text-muted">Loading announcements...</p></div>
+      </div>
+
+      <h3 class="fw-bold mb-3">Gallery</h3>
+      <div class="row g-4 mb-5" id="clubGalleryGrid">
+        <div class="col-12"><p class="text-muted">Loading gallery...</p></div>
+      </div>
+
+      <div id="join-club" class="card shadow-sm mx-auto" style="max-width: 600px;">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0">Join <span id="joinClubName">Club</span></h5>
+        </div>
+        <div class="card-body">
+          <form id="clubRegistrationForm">
+            <input type="hidden" id="reg_club" value="">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="reg_name" class="form-label">Full Name <span class="text-danger">*</span></label>
+                <input type="text" id="reg_name" class="form-control" required>
+              </div>
+              <div class="col-md-6">
+                <label for="reg_email" class="form-label">Email</label>
+                <input type="email" id="reg_email" class="form-control">
+              </div>
+              <div class="col-md-6">
+                <label for="reg_department" class="form-label">Department <span class="text-danger">*</span></label>
+                <select id="reg_department" class="form-select" required>
+                  <option value="">-- Select Department --</option>
+                  <option value="CSE">CSE</option>
+                  <option value="IT">IT</option>
+                  <option value="ECE">ECE</option>
+                  <option value="EEE">EEE</option>
+                  <option value="MECH">MECH</option>
+                  <option value="CIVIL">CIVIL</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label for="reg_year" class="form-label">Year <span class="text-danger">*</span></label>
+                <select id="reg_year" class="form-select" required>
+                  <option value="">-- Select Year --</option>
+                  <option value="I">I</option>
+                  <option value="II">II</option>
+                  <option value="III">III</option>
+                  <option value="IV">IV</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label for="reg_role" class="form-label">Applying For</label>
+                <select id="reg_role" class="form-select">
+                  <option value="Member">Member</option>
+                  <option value="Core Member">Core Member</option>
+                  <option value="Executive">Executive</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label for="reg_phone" class="form-label">Phone</label>
+                <input type="tel" id="reg_phone" class="form-control">
+              </div>
+              <div class="col-12">
+                <button type="submit" class="btn btn-primary w-100">Submit Membership Request</button>
+                <div id="reg_success" class="alert alert-success mt-3 mb-0" style="display:none;">Thanks! Your registration has been submitted.</div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="bg-dark text-white text-center py-3">
+  <p class="mb-0">&copy; <span id="year"></span> Kongu Engineering College - Clubs &amp; Cells</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="registration .js"></script>
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+  const params = new URLSearchParams(window.location.search);
+  const slug = (params.get('slug') || 'csi').toLowerCase();
+
+  function esc(s) {
+    return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  async function loadClubPortal() {
+    try {
+      const [clubRes, evtRes, annRes, galRes] = await Promise.all([
+        fetch(`api/clubs.php?slug=${encodeURIComponent(slug)}`),
+        fetch(`api/events.php?published=1&clubSlug=${encodeURIComponent(slug)}`),
+        fetch(`api/announcements.php?published=1&clubSlug=${encodeURIComponent(slug)}`),
+        fetch(`api/gallery.php?published=1&clubSlug=${encodeURIComponent(slug)}`)
+      ]);
+
+      const clubData = await clubRes.json().catch(() => ({}));
+      if (clubRes.ok && clubData.success && clubData.club) {
+        const c = clubData.club;
+        document.title = `${c.name} - KEC Clubs & Cells`;
+        document.getElementById('clubTitle').textContent = c.name;
+        document.getElementById('joinClubName').textContent = c.name;
+        document.getElementById('clubDescription').textContent = c.description || '';
+        document.getElementById('clubLogoImg').src = c.logoUrl || 'college-logo.jpg';
+        document.getElementById('clubFacultyName').textContent = c.facultyCoordinator || 'TBA';
+        document.getElementById('clubFacultyDept').textContent = c.facultyDepartment || '';
+        document.getElementById('clubFacultyPhone').textContent = c.facultyPhone || '';
+        document.getElementById('clubStudentName').textContent = c.studentCoordinator || 'TBA';
+        document.getElementById('clubStudentDept').textContent = c.studentDepartment || '';
+        document.getElementById('clubStudentPhone').textContent = c.studentPhone || '';
+        document.getElementById('clubContactEmail').textContent = c.email || '-';
+
+        const socials = [];
+        if (c.facebookUrl) socials.push(`<a href="${esc(c.facebookUrl)}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary"><i class="bi bi-facebook"></i></a>`);
+        if (c.instagramUrl) socials.push(`<a href="${esc(c.instagramUrl)}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-danger"><i class="bi bi-instagram"></i></a>`);
+        if (c.linkedinUrl) socials.push(`<a href="${esc(c.linkedinUrl)}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-info"><i class="bi bi-linkedin"></i></a>`);
+        document.getElementById('clubSocialLinks').innerHTML = socials.join('');
+      } else {
+        document.getElementById('clubTitle').textContent = 'Club Not Found';
+      }
+
+      const evtData = await evtRes.json().catch(() => ({}));
+      const events = evtData.events || [];
+      document.getElementById('clubEventsGrid').innerHTML = events.length
+        ? events.map(e => `
+          <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+              <div class="card-body">
+                <span class="badge bg-primary mb-2">${esc((e.eventStatus || 'upcoming').toUpperCase())}</span>
+                <h5 class="card-title">${esc(e.title)}</h5>
+                <p class="small text-muted">${esc(e.description)}</p>
+                <p class="small mb-1"><strong>Date:</strong> ${esc(e.dateTime)}</p>
+                <p class="small mb-2"><strong>Venue:</strong> ${esc(e.venue || '-')}</p>
+                <a href="events.html" class="btn btn-sm btn-outline-primary">View &amp; Register</a>
+              </div>
+            </div>
+          </div>`).join('')
+        : '<div class="col-12"><p class="text-muted">No published events yet.</p></div>';
+
+      const annData = await annRes.json().catch(() => ({}));
+      const anns = annData.announcements || [];
+      document.getElementById('clubAnnouncementsGrid').innerHTML = anns.length
+        ? anns.map(a => `
+          <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+              <div class="card-body">
+                <h6 class="fw-bold">${esc(a.title)}</h6>
+                <p class="small">${esc(a.content)}</p>
+                <small class="text-muted">Valid: ${esc(a.startDate)} to ${esc(a.endDate)}</small>
+              </div>
+            </div>
+          </div>`).join('')
+        : '<div class="col-12"><p class="text-muted">No published announcements yet.</p></div>';
+
+      const galData = await galRes.json().catch(() => ({}));
+      const gals = galData.items || [];
+      document.getElementById('clubGalleryGrid').innerHTML = gals.length
+        ? gals.map(g => `
+          <div class="col-md-4 col-lg-3">
+            <div class="card shadow-sm h-100">
+              <img src="${esc(g.image || 'college-photo.jpg')}" class="card-img-top" style="height: 180px; object-fit: cover;" alt="${esc(g.title)}">
+              <div class="card-body">
+                <h6 class="card-title">${esc(g.title)}</h6>
+                <p class="small text-muted mb-0">${esc(g.description || '')}</p>
+              </div>
+            </div>
+          </div>`).join('')
+        : '<div class="col-12"><p class="text-muted">No gallery items yet.</p></div>';
+    } catch (err) {
+      console.error('Error loading club portal:', err);
+    }
+
+    if (window.initRegistrationForm) {
+      window.initRegistrationForm(slug);
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', loadClubPortal);
+</script>
+</body>
+</html>
