@@ -3,10 +3,10 @@
 
 date_default_timezone_set('Asia/Kolkata');
 
-define('DB_HOST', 'localhost');
-define('DB_NAME', 'kec_clubs');
-define('DB_USER', 'root');
-define('DB_PASSWORD', '');
+define('DB_HOST', getenv('DB_HOST') ?: 'localhost');
+define('DB_NAME', getenv('DB_NAME') ?: 'kec_clubs');
+define('DB_USER', getenv('DB_USER') ?: 'root');
+define('DB_PASSWORD', getenv('DB_PASSWORD') !== false ? getenv('DB_PASSWORD') : '');
 
 /**
  * Send a JSON response and exit.
@@ -85,6 +85,15 @@ function require_admin_session(): array
     }
 
     return $_SESSION['admin'];
+}
+
+/**
+ * Return the currently signed-in admin payload or null if unauthenticated.
+ */
+function get_session_admin(): ?array
+{
+    ensure_session_started();
+    return isset($_SESSION['admin']) && is_array($_SESSION['admin']) ? $_SESSION['admin'] : null;
 }
 
 /**

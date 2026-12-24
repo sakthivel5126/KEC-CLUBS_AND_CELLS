@@ -44,9 +44,13 @@ switch ($method) {
         $adminRow = $result->fetch_assoc();
         $stmt->close();
 
-        if (!$adminRow && $email === 'superadmin@kec.edu' && $password === '123456') {
-            $defaultHash = password_hash('123456', PASSWORD_BCRYPT);
-            $name = 'Super Admin';
+        $envAdminEmail = strtolower(trim((string)(getenv('ADMIN_EMAIL') ?: '')));
+        $envAdminPassword = (string)(getenv('ADMIN_PASSWORD') ?: '');
+        $envAdminName = trim((string)(getenv('ADMIN_NAME') ?: 'Super Admin'));
+
+        if (!$adminRow && $envAdminEmail !== '' && $envAdminPassword !== '' && $email === $envAdminEmail && hash_equals($envAdminPassword, $password)) {
+            $defaultHash = password_hash($envAdminPassword, PASSWORD_BCRYPT);
+            $name = $envAdminName !== '' ? $envAdminName : 'Super Admin';
             $role = 'super_admin';
             $insertStmt = $mysqli->prepare('INSERT INTO admins (email, name, role, password_hash) VALUES (?, ?, ?, ?)');
             if ($insertStmt) {
@@ -75,12 +79,8 @@ switch ($method) {
 
         $storedHash = trim((string)($adminRow['password_hash'] ?? ''));
         $isValid = false;
-        if ($storedHash !== '') {
-            if (str_starts_with($storedHash, '$2y$') || str_starts_with($storedHash, '$2a$')) {
-                $isValid = password_verify($password, $storedHash);
-            } else {
-                $isValid = hash_equals($storedHash, $password);
-            }
+        if ($storedHash !== '' && (str_starts_with($storedHash, '$2y$') || str_starts_with($storedHash, '$2a$'))) {
+            $isValid = password_verify($password, $storedHash);
         }
 
         if (!$isValid) {
@@ -141,9 +141,9 @@ switch ($method) {
                 send_json(422, ['success' => false, 'message' => 'New password must be at least 6 characters.']);
             }
             $storedHash = trim((string)$adminRow['password_hash']);
-            $currentOk = str_starts_with($storedHash, '$2y$') || str_starts_with($storedHash, '$2a$')
+            $currentOk = (str_starts_with($storedHash, '$2y$') || str_starts_with($storedHash, '$2a$'))
                 ? password_verify($currentPassword, $storedHash)
-                : hash_equals($storedHash, $currentPassword);
+                : false;
             if (!$currentOk) {
                 $mysqli->close();
                 send_json(401, ['success' => false, 'message' => 'Current password is incorrect.']);

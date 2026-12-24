@@ -16,16 +16,10 @@ CREATE TABLE IF NOT EXISTS `admins` (
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Seed default super admin (password: 123456)
-INSERT INTO `admins` (`email`, `name`, `role`, `club`, `password_hash`)
-VALUES (
-  'superadmin@kec.edu',
-  'Super Admin',
-  'super_admin',
-  NULL,
-  '$2y$10$8Ja9ah0YohI6Pj9hYzS7HOp3qGwTiRx2e4QnrMtKscWhsozD4xN0O'
-)
-ON DUPLICATE KEY UPDATE `email` = `email`;
+-- Initial super admin account should be created securely via environment variables
+-- (ADMIN_EMAIL / ADMIN_PASSWORD) on first login or using a bcrypt hash generated with:
+-- php -r "echo password_hash('YOUR_STRONG_PASSWORD', PASSWORD_BCRYPT) . PHP_EOL;"
+-- Do NOT commit hardcoded production credentials or default hashes to version control.
 
 -- 2. Clubs managed in the portal
 CREATE TABLE IF NOT EXISTS `clubs` (
@@ -122,6 +116,7 @@ CREATE TABLE IF NOT EXISTS `event_registrations` (
   `class_section` VARCHAR(64) NULL,
   `submitted_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   `answers` JSON NOT NULL,
+  UNIQUE KEY `uniq_event_roll` (`event_id`, `roll_number`),
   FOREIGN KEY (`event_id`) REFERENCES `events`(`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

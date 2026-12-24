@@ -78,7 +78,7 @@ function handle_create_registration(): void
     $data = get_request_data();
     $eventId = isset($data['eventId']) ? (int)$data['eventId'] : 0;
     $studentName = trim((string)($data['studentName'] ?? ''));
-    $rollNumber = trim((string)($data['rollNumber'] ?? ''));
+    $rollNumber = strtoupper(trim((string)($data['rollNumber'] ?? '')));
     $department = trim((string)($data['department'] ?? ''));
     $classSection = trim((string)($data['classSection'] ?? ''));
     $answers = is_array($data['answers'] ?? null) ? $data['answers'] : [];
@@ -88,13 +88,13 @@ function handle_create_registration(): void
     }
 
     $mysqli = get_db_connection();
-    $evStmt = $mysqli->prepare('SELECT * FROM events WHERE id = ? LIMIT 1');
+    $evStmt = $mysqli->prepare('SELECT e.*, c.published as club_published FROM events e JOIN clubs c ON e.club_id = c.id WHERE e.id = ? LIMIT 1');
     $evStmt->bind_param('i', $eventId);
     $evStmt->execute();
     $event = $evStmt->get_result()->fetch_assoc();
     $evStmt->close();
 
-    if (!$event || !$event['published']) {
+    if (!$event || !$event['published'] || !$event['club_published']) {
         $mysqli->close();
         send_json(404, ['success' => false, 'message' => 'Published event not found.']);
     }
@@ -104,13 +104,28 @@ function handle_create_registration(): void
         send_json(400, ['success' => false, 'message' => 'Registration for this event has closed.']);
     }
 
+    $dupStmt = $mysqli->prepare('SELECT id FROM event_registrations WHERE event_id = ? AND LOWER(roll_number) = LOWER(?) LIMIT 1');
+    $dupStmt->bind_param('is', $eventId, $rollNumber);
+    $dupStmt->execute();
+    $existingReg = $dupStmt->get_result()->fetch_assoc();
+    $dupStmt->close();
+
+    if ($existingReg) {
+        $mysqli->close();
+        send_json(409, ['success' => false, 'message' => 'Roll number ' . $rollNumber . ' is already registered for this event.']);
+    }
+
     $answersJson = json_encode($answers);
     $stmt = $mysqli->prepare('INSERT INTO event_registrations (event_id, student_name, roll_number, department, class_section, answers) VALUES (?, ?, ?, ?, ?, ?)');
     $stmt->bind_param('isssss', $eventId, $studentName, $rollNumber, $department, $classSection, $answersJson);
 
     if (!$stmt->execute()) {
+        $isDup = ($stmt->errno === 1062);
         $stmt->close();
         $mysqli->close();
+        if ($isDup) {
+            send_json(409, ['success' => false, 'message' => 'Roll number ' . $rollNumber . ' is already registered for this event.']);
+        }
         send_json(500, ['success' => false, 'message' => 'Failed to save registration.']);
     }
 

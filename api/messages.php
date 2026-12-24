@@ -20,10 +20,36 @@ switch ($method) {
 function handle_get_messages(array $admin): void
 {
     $mysqli = get_db_connection();
-    $club = resolve_club_row($mysqli, $_GET['clubId'] ?? null, $_GET['clubSlug'] ?? null, $admin['club'] ?? null);
+    $hasClubFilter = !empty($_GET['clubId']) || !empty($_GET['clubSlug']);
+
+    if (!$hasClubFilter && ($admin['role'] ?? '') === 'super_admin') {
+        $stmt = $mysqli->prepare('SELECT m.*, c.name as club_name, c.slug as club_slug, a.name as sender_name FROM coordinator_messages m JOIN clubs c ON m.club_id = c.id LEFT JOIN admins a ON m.sent_by = a.id ORDER BY m.created_at DESC, m.id DESC');
+        $stmt->execute();
+        $res = $stmt->get_result();
+        $messages = [];
+        while ($row = $res->fetch_assoc()) {
+            $messages[] = [
+                'id' => (int)$row['id'],
+                'clubId' => (int)$row['club_id'],
+                'clubName' => $row['club_name'] ?? null,
+                'clubSlug' => $row['club_slug'] ?? null,
+                'subject' => $row['subject'],
+                'body' => $row['body'],
+                'senderName' => $row['sender_name'] ?? 'Super Admin',
+                'timestamp' => $row['created_at'],
+            ];
+        }
+        $stmt->close();
+        $mysqli->close();
+        send_json(200, ['success' => true, 'messages' => $messages]);
+    }
+
+    $club = $hasClubFilter
+        ? resolve_club_row($mysqli, $_GET['clubId'] ?? null, $_GET['clubSlug'] ?? null, null)
+        : resolve_club_row($mysqli, null, $admin['club'] ?? null, $admin['club'] ?? null);
     if (!$club) {
         $mysqli->close();
-        send_json(200, ['success' => true, 'messages' => []]);
+        send_json(200, ['success' => true, 'club' => null, 'messages' => []]);
     }
     if (!is_authorized_for_club($admin, $club)) {
         $mysqli->close();
@@ -31,7 +57,7 @@ function handle_get_messages(array $admin): void
     }
 
     $cid = (int)$club['id'];
-    $stmt = $mysqli->prepare('SELECT m.*, a.name as sender_name FROM coordinator_messages m LEFT JOIN admins a ON m.sent_by = a.id WHERE m.club_id = ? ORDER BY m.created_at DESC, m.id DESC');
+    $stmt = $mysqli->prepare('SELECT m.*, c.name as club_name, c.slug as club_slug, a.name as sender_name FROM coordinator_messages m JOIN clubs c ON m.club_id = c.id LEFT JOIN admins a ON m.sent_by = a.id WHERE m.club_id = ? ORDER BY m.created_at DESC, m.id DESC');
     $stmt->bind_param('i', $cid);
     $stmt->execute();
     $res = $stmt->get_result();
@@ -41,6 +67,8 @@ function handle_get_messages(array $admin): void
         $messages[] = [
             'id' => (int)$row['id'],
             'clubId' => (int)$row['club_id'],
+            'clubName' => $row['club_name'] ?? null,
+            'clubSlug' => $row['club_slug'] ?? null,
             'subject' => $row['subject'],
             'body' => $row['body'],
             'senderName' => $row['sender_name'] ?? 'Super Admin',
@@ -50,7 +78,7 @@ function handle_get_messages(array $admin): void
     $stmt->close();
     $mysqli->close();
 
-    send_json(200, ['success' => true, 'messages' => $messages]);
+    send_json(200, ['success' => true, 'club' => ['id' => (int)$club['id'], 'slug' => $club['slug'], 'name' => $club['name']], 'messages' => $messages]);
 }
 
 function handle_send_message(array $admin): void

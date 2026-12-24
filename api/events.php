@@ -32,20 +32,29 @@ switch ($method) {
 
 function handle_get_events(): void
 {
+    $sessionAdmin = get_session_admin();
     $mysqli = get_db_connection();
     $events = [];
 
     if (isset($_GET['id'])) {
         $id = (int)$_GET['id'];
-        $stmt = $mysqli->prepare('SELECT e.*, c.name as club_name, c.slug as club_slug, (SELECT COUNT(*) FROM event_registrations r WHERE r.event_id = e.id) as registration_count FROM events e LEFT JOIN clubs c ON e.club_id = c.id WHERE e.id = ? LIMIT 1');
+        $stmt = $mysqli->prepare('SELECT e.*, c.name as club_name, c.slug as club_slug, c.published as club_published, (SELECT COUNT(*) FROM event_registrations r WHERE r.event_id = e.id) as registration_count FROM events e LEFT JOIN clubs c ON e.club_id = c.id WHERE e.id = ? LIMIT 1');
         $stmt->bind_param('i', $id);
     } else {
         $conditions = [];
         $params = [];
         $types = '';
 
-        if (isset($_GET['published']) && $_GET['published'] === '1') {
+        $forcePublished = (isset($_GET['published']) && $_GET['published'] === '1') || !$sessionAdmin;
+        if ($forcePublished) {
             $conditions[] = 'e.published = 1';
+            $conditions[] = 'c.published = 1';
+        } elseif (($sessionAdmin['role'] ?? '') !== 'super_admin') {
+            $adminClub = (string)($sessionAdmin['club'] ?? '');
+            $conditions[] = '((e.published = 1 AND c.published = 1) OR LOWER(c.slug) = LOWER(?) OR LOWER(c.name) = LOWER(?))';
+            $params[] = $adminClub;
+            $params[] = $adminClub;
+            $types .= 'ss';
         }
         if (isset($_GET['clubId']) && (int)$_GET['clubId'] > 0) {
             $conditions[] = 'e.club_id = ?';
@@ -78,6 +87,11 @@ function handle_get_events(): void
     $result = $stmt->get_result();
 
     while ($row = $result->fetch_assoc()) {
+        if (isset($_GET['id']) && (empty($row['published']) || empty($row['club_published']))) {
+            if (!$sessionAdmin || !is_authorized_for_club($sessionAdmin, ['slug' => $row['club_slug'] ?? '', 'name' => $row['club_name'] ?? ''])) {
+                continue;
+            }
+        }
         $registrationDue = $row['registration_due'] ?? null;
         $row['eventStatus'] = determine_event_status($row['event_datetime'], $registrationDue);
         $row['registrationStatus'] = determine_registration_status($registrationDue, $row['event_datetime']);

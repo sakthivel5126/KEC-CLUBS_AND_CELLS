@@ -4,10 +4,35 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { DatabaseSync } = require('node:sqlite');
 
-const PORT = Number(process.env.PORT || 3000);
 const ROOT_DIR = __dirname;
-const DATA_DIR = path.join(ROOT_DIR, 'data');
-const DB_PATH = path.join(DATA_DIR, 'kec_clubs.sqlite');
+
+// Load simple .env file if present (zero external dependencies)
+function loadEnvFile(envPath) {
+  if (!fs.existsSync(envPath)) return;
+  const content = fs.readFileSync(envPath, 'utf8');
+  for (const rawLine of content.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith('#')) continue;
+    const eqIdx = line.indexOf('=');
+    if (eqIdx <= 0) continue;
+    const key = line.slice(0, eqIdx).trim();
+    let val = line.slice(eqIdx + 1).trim();
+    if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+      val = val.slice(1, -1);
+    }
+    if (process.env[key] === undefined) {
+      process.env[key] = val;
+    }
+  }
+}
+loadEnvFile(path.join(ROOT_DIR, '.env'));
+
+const PORT = Number(process.env.PORT || 3000);
+const NODE_ENV = String(process.env.NODE_ENV || 'development').toLowerCase();
+const IS_PROD = NODE_ENV === 'production';
+const SESSION_TTL_HOURS = Math.max(1, Number(process.env.SESSION_TTL_HOURS || 24));
+const DATA_DIR = process.env.DB_PATH ? path.dirname(path.resolve(process.env.DB_PATH)) : path.join(ROOT_DIR, 'data');
+const DB_PATH = process.env.DB_PATH ? path.resolve(process.env.DB_PATH) : path.join(DATA_DIR, 'kec_clubs.sqlite');
 
 if (!fs.existsSync(DATA_DIR)) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -15,9 +40,7 @@ if (!fs.existsSync(DATA_DIR)) {
 
 const db = new DatabaseSync(DB_PATH);
 db.exec('PRAGMA foreign_keys = ON;');
-
-// In-memory session store (persisted via HttpOnly cookie)
-const sessions = new Map();
+db.exec('PRAGMA journal_mode = WAL;');
 
 function hashPassword(password) {
   const salt = crypto.randomBytes(16).toString('hex');
@@ -26,14 +49,47 @@ function hashPassword(password) {
 }
 
 function verifyPassword(password, stored) {
-  if (!stored) return false;
+  if (!stored || typeof stored !== 'string') return false;
   if (stored.startsWith('scrypt$')) {
-    const [, salt, hash] = stored.split('$');
-    const derived = crypto.scryptSync(String(password), salt, 64);
-    const expected = Buffer.from(hash, 'hex');
-    return derived.length === expected.length && crypto.timingSafeEqual(derived, expected);
+    const parts = stored.split('$');
+    if (parts.length !== 3) return false;
+    const [, salt, hash] = parts;
+    if (!salt || !hash) return false;
+    try {
+      const derived = crypto.scryptSync(String(password), salt, 64);
+      const expected = Buffer.from(hash, 'hex');
+      return derived.length === expected.length && crypto.timingSafeEqual(derived, expected);
+    } catch {
+      return false;
+    }
   }
-  return stored === String(password);
+  return false;
+}
+
+function isSafeUrl(val, allowDataImage = false) {
+  if (!val) return true;
+  const s = String(val).trim();
+  if (!s) return true;
+  if (/^javascript:/i.test(s) || /^vbscript:/i.test(s)) return false;
+  if (/^data:/i.test(s)) {
+    return allowDataImage && /^data:image\/(?:png|jpeg|jpg|gif|webp);base64,/i.test(s);
+  }
+  if (/^https?:\/\//i.test(s)) return true;
+  // Allow relative safe paths without traversal
+  return !s.includes('..') && !s.startsWith('//');
+}
+
+function sanitizeText(val, maxLen = 5000) {
+  if (val === null || val === undefined) return '';
+  return String(val).replace(/\0/g, '').trim().slice(0, maxLen);
+}
+
+function isValidEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || '').trim());
+}
+
+function isValidDateString(val) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(String(val || '').trim());
 }
 
 function initDatabase() {
@@ -163,13 +219,48 @@ function initDatabase() {
       FOREIGN KEY (club_id) REFERENCES clubs(id) ON DELETE CASCADE,
       FOREIGN KEY (sent_by) REFERENCES admins(id) ON DELETE SET NULL
     );
+
+    CREATE TABLE IF NOT EXISTS sessions (
+      id TEXT PRIMARY KEY,
+      admin_id INTEGER NOT NULL,
+      expires_at INTEGER NOT NULL,
+      created_at TEXT DEFAULT (datetime('now', 'localtime')),
+      FOREIGN KEY (admin_id) REFERENCES admins(id) ON DELETE CASCADE
+    );
   `);
 
-  // Seed default super admin
-  const existingAdmin = db.prepare('SELECT id FROM admins WHERE LOWER(email) = ?').get('superadmin@kec.edu');
-  if (!existingAdmin) {
-    db.prepare('INSERT INTO admins (email, name, role, club, password_hash) VALUES (?, ?, ?, ?, ?)')
-      .run('superadmin@kec.edu', 'Super Admin', 'super_admin', null, hashPassword('123456'));
+  // Ensure duplicate event registration prevention (case-insensitive per event + roll number)
+  try {
+    db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_event_registrations_unique ON event_registrations (event_id, LOWER(roll_number));');
+  } catch (err) {
+    console.warn('Warning: Could not create unique index on event_registrations (existing duplicates may exist):', err.message);
+  }
+
+  // Clean up expired sessions on startup
+  db.prepare('DELETE FROM sessions WHERE expires_at <= ?').run(Date.now());
+
+  // Initialize administrator securely from environment variables
+  const envAdminEmail = sanitizeText(process.env.ADMIN_EMAIL, 255).toLowerCase();
+  const envAdminPassword = String(process.env.ADMIN_PASSWORD || '');
+  const envAdminName = sanitizeText(process.env.ADMIN_NAME || 'Super Admin', 255);
+
+  if (envAdminEmail && envAdminPassword) {
+    if (!isValidEmail(envAdminEmail)) {
+      console.warn('WARNING: ADMIN_EMAIL is not a valid email address; skipping admin initialization.');
+    } else if (envAdminPassword.length < 8) {
+      console.warn('WARNING: ADMIN_PASSWORD should be at least 8 characters long.');
+    }
+    const existingEnvAdmin = db.prepare('SELECT id FROM admins WHERE LOWER(email) = LOWER(?) LIMIT 1').get(envAdminEmail);
+    if (!existingEnvAdmin && isValidEmail(envAdminEmail)) {
+      db.prepare('INSERT INTO admins (email, name, role, club, password_hash) VALUES (?, ?, ?, ?, ?)')
+        .run(envAdminEmail, envAdminName || 'Super Admin', 'super_admin', null, hashPassword(envAdminPassword));
+      console.log(`Initialized super admin account from environment: ${envAdminEmail}`);
+    }
+  } else {
+    const adminCount = db.prepare('SELECT COUNT(*) AS cnt FROM admins').get().cnt;
+    if (adminCount === 0) {
+      console.warn('WARNING: No admin account exists yet. Set ADMIN_EMAIL and ADMIN_PASSWORD in your environment or .env file and restart the server.');
+    }
   }
 
   // Seed initial clubs if empty
@@ -203,9 +294,10 @@ function initDatabase() {
     const csi = db.prepare('SELECT id FROM clubs WHERE slug = ?').get('csi');
     const csea = db.prepare('SELECT id FROM clubs WHERE slug = ?').get('csea');
     const photo = db.prepare('SELECT id FROM clubs WHERE slug = ?').get('photography');
-    const superAdmin = db.prepare('SELECT id FROM admins WHERE email = ?').get('superadmin@kec.edu');
+    const superAdmin = db.prepare("SELECT id FROM admins WHERE role = 'super_admin' ORDER BY id ASC LIMIT 1").get();
+    const seedAuthorId = superAdmin ? superAdmin.id : null;
 
-    if (csi && superAdmin) {
+    if (csi) {
       const insertMem = db.prepare(
         'INSERT INTO club_memberships (member_code, club_id, student_name, department, year_of_study, role, status, contact_email, contact_phone) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
       );
@@ -231,9 +323,9 @@ function initDatabase() {
       const insertEvt = db.prepare(
         'INSERT INTO events (club_id, title, description, venue, audience, event_datetime, end_time, registration_due, expected_participants, form_schema, published, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)'
       );
-      insertEvt.run(csi.id, 'Full-Stack Web Workshop', 'Hands-on workshop covering modern HTML, CSS, JavaScript, and backend APIs.', 'CS Lab 1', 'both', fmtDt(futureDate1), '16:00', fmtDt(futureDue1), 80, defaultSchema, superAdmin.id);
+      insertEvt.run(csi.id, 'Full-Stack Web Workshop', 'Hands-on workshop covering modern HTML, CSS, JavaScript, and backend APIs.', 'CS Lab 1', 'both', fmtDt(futureDate1), '16:00', fmtDt(futureDue1), 80, defaultSchema, seedAuthorId);
       if (csea) {
-        insertEvt.run(csea.id, 'KEC CodeSprint Hackathon', '24-hour inter-college coding challenge for problem solvers and builders.', 'IT Park Auditorium', 'kec_only', fmtDt(futureDate2), '18:00', fmtDt(futureDue2), 120, JSON.stringify({ includeDefaults: true, customFields: [{ id: 'team_name', label: 'Team Name', type: 'text', required: true }] }), superAdmin.id);
+        insertEvt.run(csea.id, 'KEC CodeSprint Hackathon', '24-hour inter-college coding challenge for problem solvers and builders.', 'IT Park Auditorium', 'kec_only', fmtDt(futureDate2), '18:00', fmtDt(futureDue2), 120, JSON.stringify({ includeDefaults: true, customFields: [{ id: 'team_name', label: 'Team Name', type: 'text', required: true }] }), seedAuthorId);
       }
 
       const todayStr = fmtDate(new Date());
@@ -241,17 +333,17 @@ function initDatabase() {
       const insertAnn = db.prepare(
         'INSERT INTO announcements (club_id, title, content, start_date, end_date, published, created_by) VALUES (?, ?, ?, ?, ?, 1, ?)'
       );
-      insertAnn.run(csi.id, 'CSI Membership Drive Open', 'Join the CSI Student Chapter for the upcoming semester to access workshops, hackathons, and mentorship.', todayStr, nextMonthStr, superAdmin.id);
+      insertAnn.run(csi.id, 'CSI Membership Drive Open', 'Join the CSI Student Chapter for the upcoming semester to access workshops, hackathons, and mentorship.', todayStr, nextMonthStr, seedAuthorId);
       if (photo) {
-        insertAnn.run(photo.id, 'Campus Lens Photo Contest', 'Submit your best campus photography entries before the end of the month for the annual exhibition.', todayStr, nextMonthStr, superAdmin.id);
+        insertAnn.run(photo.id, 'Campus Lens Photo Contest', 'Submit your best campus photography entries before the end of the month for the annual exhibition.', todayStr, nextMonthStr, seedAuthorId);
       }
 
       const insertGal = db.prepare(
         'INSERT INTO gallery_items (club_id, title, description, category, image_data, item_date, published, created_by) VALUES (?, ?, ?, ?, ?, ?, 1, ?)'
       );
-      insertGal.run(csi.id, 'CSI Tech Summit', 'Students collaborating during the annual technical summit at KEC.', 'workshops', 'college-photo.jpg', todayStr, superAdmin.id);
+      insertGal.run(csi.id, 'CSI Tech Summit', 'Students collaborating during the annual technical summit at KEC.', 'workshops', 'college-photo.jpg', todayStr, seedAuthorId);
       if (photo) {
-        insertGal.run(photo.id, 'Golden Hour Campus Walk', 'Captured during the Photography Club weekend photo walk.', 'events', 'bg.jpg', todayStr, superAdmin.id);
+        insertGal.run(photo.id, 'Golden Hour Campus Walk', 'Captured during the Photography Club weekend photo walk.', 'events', 'bg.jpg', todayStr, seedAuthorId);
       }
     }
   }
@@ -259,9 +351,18 @@ function initDatabase() {
 
 initDatabase();
 
+const SECURITY_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'SAMEORIGIN',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'X-XSS-Protection': '1; mode=block'
+};
+
 function sendJson(res, status, payload, extraHeaders = {}) {
   res.writeHead(status, {
-    'Content-Type': 'application/json',
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+    ...SECURITY_HEADERS,
     ...extraHeaders
   });
   res.end(JSON.stringify(payload));
@@ -274,18 +375,57 @@ function parseCookies(req) {
     const idx = part.indexOf('=');
     if (idx > 0) {
       const k = part.slice(0, idx).trim();
-      const v = decodeURIComponent(part.slice(idx + 1).trim());
-      result[k] = v;
+      try {
+        result[k] = decodeURIComponent(part.slice(idx + 1).trim());
+      } catch {
+        result[k] = '';
+      }
     }
   }
   return result;
+}
+
+function createSession(adminId) {
+  const sid = crypto.randomBytes(32).toString('hex');
+  const expiresAt = Date.now() + SESSION_TTL_HOURS * 60 * 60 * 1000;
+  db.prepare('INSERT INTO sessions (id, admin_id, expires_at) VALUES (?, ?, ?)').run(sid, adminId, expiresAt);
+  return sid;
+}
+
+function deleteSession(sid) {
+  if (!sid) return;
+  db.prepare('DELETE FROM sessions WHERE id = ?').run(sid);
 }
 
 function getSessionAdmin(req) {
   const cookies = parseCookies(req);
   const sid = cookies.kec_session;
   if (!sid) return null;
-  return sessions.get(sid) || null;
+  const row = db.prepare(
+    `SELECT s.id AS sid, s.expires_at, a.id, a.email, a.name, a.role, a.club
+     FROM sessions s
+     JOIN admins a ON s.admin_id = a.id
+     WHERE s.id = ? LIMIT 1`
+  ).get(sid);
+  if (!row) return null;
+  if (row.expires_at <= Date.now()) {
+    deleteSession(sid);
+    return null;
+  }
+  return {
+    id: row.id,
+    email: row.email,
+    name: row.name,
+    role: row.role,
+    club: row.club
+  };
+}
+
+function buildSessionCookie(sid, maxAgeSeconds) {
+  const parts = [`kec_session=${sid}`, 'Path=/', 'HttpOnly', 'SameSite=Lax'];
+  if (typeof maxAgeSeconds === 'number') parts.push(`Max-Age=${maxAgeSeconds}`);
+  if (IS_PROD) parts.push('Secure');
+  return parts.join('; ');
 }
 
 function readBody(req) {
@@ -490,10 +630,9 @@ async function handleApi(req, res, urlObj) {
         role: row.role,
         club: row.club
       };
-      const sid = crypto.randomBytes(24).toString('hex');
-      sessions.set(sid, adminPayload);
+      const sid = createSession(row.id);
       return sendJson(res, 200, { success: true, admin: adminPayload }, {
-        'Set-Cookie': `kec_session=${sid}; Path=/; HttpOnly; SameSite=Lax`
+        'Set-Cookie': buildSessionCookie(sid, SESSION_TTL_HOURS * 3600)
       });
     }
     if (method === 'PUT' || method === 'PATCH') {
@@ -531,9 +670,9 @@ async function handleApi(req, res, urlObj) {
     }
     if (method === 'DELETE') {
       const cookies = parseCookies(req);
-      if (cookies.kec_session) sessions.delete(cookies.kec_session);
+      if (cookies.kec_session) deleteSession(cookies.kec_session);
       return sendJson(res, 200, { success: true, message: 'Logged out' }, {
-        'Set-Cookie': 'kec_session=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax'
+        'Set-Cookie': buildSessionCookie('', 0)
       });
     }
     return sendJson(res, 405, { success: false, message: 'Method not allowed.' });
@@ -601,20 +740,37 @@ async function handleApi(req, res, urlObj) {
   // /api/clubs.php
   if (pathname === '/api/clubs.php') {
     if (method === 'GET') {
+      const sessionAdmin = getSessionAdmin(req);
       if (q.get('id')) {
-        const row = db.prepare('SELECT * FROM clubs WHERE id = ? LIMIT 1').get(Number(q.get('id')));
+        const idNum = Number(q.get('id'));
+        if (!Number.isInteger(idNum) || idNum <= 0) {
+          return sendJson(res, 400, { success: false, message: 'Invalid club ID.' });
+        }
+        const row = db.prepare('SELECT * FROM clubs WHERE id = ? LIMIT 1').get(idNum);
         if (!row) return sendJson(res, 404, { success: false, message: 'Club not found' });
+        if (!row.published && !isAuthorizedForClub(sessionAdmin, row)) {
+          return sendJson(res, 404, { success: false, message: 'Club not found' });
+        }
         return sendJson(res, 200, { success: true, club: formatClub(row) });
       }
       if (q.get('slug')) {
         const row = db.prepare('SELECT * FROM clubs WHERE LOWER(slug) = LOWER(?) LIMIT 1').get(q.get('slug').trim());
         if (!row) return sendJson(res, 404, { success: false, message: 'Club not found' });
+        if (!row.published && !isAuthorizedForClub(sessionAdmin, row)) {
+          return sendJson(res, 404, { success: false, message: 'Club not found' });
+        }
         return sendJson(res, 200, { success: true, club: formatClub(row) });
       }
-      const pub = q.get('published') === '1';
-      const rows = pub
-        ? db.prepare('SELECT * FROM clubs WHERE published = 1 ORDER BY id ASC').all()
-        : db.prepare('SELECT * FROM clubs ORDER BY id ASC').all();
+      const forcePublished = q.get('published') === '1' || !sessionAdmin;
+      let rows;
+      if (forcePublished) {
+        rows = db.prepare('SELECT * FROM clubs WHERE published = 1 ORDER BY id ASC').all();
+      } else if (sessionAdmin.role === 'super_admin') {
+        rows = db.prepare('SELECT * FROM clubs ORDER BY id ASC').all();
+      } else {
+        rows = db.prepare('SELECT * FROM clubs WHERE published = 1 OR LOWER(slug) = LOWER(?) OR LOWER(name) = LOWER(?) ORDER BY id ASC')
+          .all(String(sessionAdmin.club || ''), String(sessionAdmin.club || ''));
+      }
       return sendJson(res, 200, { success: true, clubs: rows.map(formatClub) });
     }
     const admin = getSessionAdmin(req);
@@ -714,16 +870,33 @@ async function handleApi(req, res, urlObj) {
   // /api/events.php
   if (pathname === '/api/events.php') {
     if (method === 'GET') {
+      const sessionAdmin = getSessionAdmin(req);
       if (q.get('id')) {
+        const idNum = Number(q.get('id'));
+        if (!Number.isInteger(idNum) || idNum <= 0) {
+          return sendJson(res, 400, { success: false, message: 'Invalid event ID.' });
+        }
         const row = db.prepare(
-          'SELECT e.*, c.name AS club_name, c.slug AS club_slug, (SELECT COUNT(*) FROM event_registrations r WHERE r.event_id = e.id) AS registration_count FROM events e LEFT JOIN clubs c ON e.club_id = c.id WHERE e.id = ? LIMIT 1'
-        ).get(Number(q.get('id')));
+          'SELECT e.*, c.name AS club_name, c.slug AS club_slug, c.published AS club_published, (SELECT COUNT(*) FROM event_registrations r WHERE r.event_id = e.id) AS registration_count FROM events e LEFT JOIN clubs c ON e.club_id = c.id WHERE e.id = ? LIMIT 1'
+        ).get(idNum);
         if (!row) return sendJson(res, 404, { success: false, message: 'Event not found' });
+        const canViewUnpublished = isAuthorizedForClub(sessionAdmin, { slug: row.club_slug, name: row.club_name });
+        if ((!row.published || !row.club_published) && !canViewUnpublished) {
+          return sendJson(res, 404, { success: false, message: 'Event not found' });
+        }
         return sendJson(res, 200, { success: true, event: formatEvent(row) });
       }
       const where = [];
       const params = [];
-      if (q.get('published') === '1') where.push('e.published = 1');
+      const forcePublished = q.get('published') === '1' || !sessionAdmin;
+      if (forcePublished) {
+        where.push('e.published = 1');
+        where.push('c.published = 1');
+      } else if (sessionAdmin.role !== 'super_admin') {
+        const ac = String(sessionAdmin.club || '');
+        where.push('((e.published = 1 AND c.published = 1) OR LOWER(c.slug) = LOWER(?) OR LOWER(c.name) = LOWER(?))');
+        params.push(ac, ac);
+      }
       if (q.get('clubId')) {
         where.push('e.club_id = ?');
         params.push(Number(q.get('clubId')));
@@ -981,29 +1154,42 @@ async function handleApi(req, res, urlObj) {
     if (method === 'POST') {
       const data = await readBody(req);
       const eventId = Number(data.eventId || 0);
-      const studentName = String(data.studentName || '').trim();
-      const rollNumber = String(data.rollNumber || '').trim();
-      const department = String(data.department || '').trim();
-      const classSection = String(data.classSection || '').trim();
-      const answers = (data.answers && typeof data.answers === 'object') ? data.answers : {};
-      if (eventId <= 0 || !studentName || !rollNumber) {
+      const studentName = sanitizeText(data.studentName, 200);
+      const rollNumber = sanitizeText(data.rollNumber, 64).toUpperCase();
+      const department = sanitizeText(data.department, 120);
+      const classSection = sanitizeText(data.classSection, 64);
+      const answers = (data.answers && typeof data.answers === 'object' && !Array.isArray(data.answers)) ? data.answers : {};
+      if (!Number.isInteger(eventId) || eventId <= 0 || !studentName || !rollNumber) {
         return sendJson(res, 422, { success: false, message: 'Event ID, student name, and roll number are required.' });
       }
-      const ev = db.prepare('SELECT * FROM events WHERE id = ?').get(eventId);
-      if (!ev || !ev.published) {
+      const ev = db.prepare('SELECT e.*, c.published AS club_published FROM events e JOIN clubs c ON e.club_id = c.id WHERE e.id = ?').get(eventId);
+      if (!ev || !ev.published || !ev.club_published) {
         return sendJson(res, 404, { success: false, message: 'Published event not found.' });
       }
       if (determineRegStatus(ev.registration_due, ev.event_datetime) === 'closed') {
         return sendJson(res, 400, { success: false, message: 'Registration for this event has closed.' });
       }
-      const info = db.prepare(
-        'INSERT INTO event_registrations (event_id, student_name, roll_number, department, class_section, answers) VALUES (?, ?, ?, ?, ?, ?)'
-      ).run(eventId, studentName, rollNumber, department, classSection, JSON.stringify(answers));
-      return sendJson(res, 201, {
-        success: true,
-        registration: { id: Number(info.lastInsertRowid), eventId, studentName, rollNumber, department, classSection, answers },
-        message: `Successfully registered for ${ev.title}!`
-      });
+      const duplicate = db.prepare(
+        'SELECT id FROM event_registrations WHERE event_id = ? AND LOWER(roll_number) = LOWER(?) LIMIT 1'
+      ).get(eventId, rollNumber);
+      if (duplicate) {
+        return sendJson(res, 409, { success: false, message: `Roll number ${rollNumber} is already registered for this event.` });
+      }
+      try {
+        const info = db.prepare(
+          'INSERT INTO event_registrations (event_id, student_name, roll_number, department, class_section, answers) VALUES (?, ?, ?, ?, ?, ?)'
+        ).run(eventId, studentName, rollNumber, department, classSection, JSON.stringify(answers));
+        return sendJson(res, 201, {
+          success: true,
+          registration: { id: Number(info.lastInsertRowid), eventId, studentName, rollNumber, department, classSection, answers },
+          message: `Successfully registered for ${ev.title}!`
+        });
+      } catch (err) {
+        if (String(err.message || '').toUpperCase().includes('UNIQUE')) {
+          return sendJson(res, 409, { success: false, message: `Roll number ${rollNumber} is already registered for this event.` });
+        }
+        throw err;
+      }
     }
     if (method === 'DELETE') {
       const admin = getSessionAdmin(req);
@@ -1024,9 +1210,18 @@ async function handleApi(req, res, urlObj) {
   // /api/announcements.php
   if (pathname === '/api/announcements.php') {
     if (method === 'GET') {
+      const sessionAdmin = getSessionAdmin(req);
       const where = [];
       const params = [];
-      if (q.get('published') === '1') where.push('a.published = 1');
+      const forcePublished = q.get('published') === '1' || !sessionAdmin;
+      if (forcePublished) {
+        where.push('a.published = 1');
+        where.push('c.published = 1');
+      } else if (sessionAdmin.role !== 'super_admin') {
+        const ac = String(sessionAdmin.club || '');
+        where.push('((a.published = 1 AND c.published = 1) OR LOWER(c.slug) = LOWER(?) OR LOWER(c.name) = LOWER(?))');
+        params.push(ac, ac);
+      }
       if (q.get('clubId')) { where.push('a.club_id = ?'); params.push(Number(q.get('clubId'))); }
       else if (q.get('clubSlug')) { where.push('LOWER(c.slug) = LOWER(?)'); params.push(q.get('clubSlug').trim()); }
       let sql = 'SELECT a.*, c.slug AS club_slug, c.name AS club_name FROM announcements a JOIN clubs c ON a.club_id = c.id';
@@ -1097,9 +1292,18 @@ async function handleApi(req, res, urlObj) {
   // /api/gallery.php
   if (pathname === '/api/gallery.php') {
     if (method === 'GET') {
+      const sessionAdmin = getSessionAdmin(req);
       const where = [];
       const params = [];
-      if (q.get('published') === '1') where.push('g.published = 1');
+      const forcePublished = q.get('published') === '1' || !sessionAdmin;
+      if (forcePublished) {
+        where.push('g.published = 1');
+        where.push('c.published = 1');
+      } else if (sessionAdmin.role !== 'super_admin') {
+        const ac = String(sessionAdmin.club || '');
+        where.push('((g.published = 1 AND c.published = 1) OR LOWER(c.slug) = LOWER(?) OR LOWER(c.name) = LOWER(?))');
+        params.push(ac, ac);
+      }
       if (q.get('clubId')) { where.push('g.club_id = ?'); params.push(Number(q.get('clubId'))); }
       else if (q.get('clubSlug')) { where.push('LOWER(c.slug) = LOWER(?)'); params.push(q.get('clubSlug').trim()); }
       let sql = 'SELECT g.*, c.slug AS club_slug, c.name AS club_name FROM gallery_items g JOIN clubs c ON g.club_id = c.id';
@@ -1168,15 +1372,47 @@ async function handleApi(req, res, urlObj) {
     const admin = getSessionAdmin(req);
     if (!admin) return sendJson(res, 401, { success: false, message: 'Authentication required' });
     if (method === 'GET') {
-      const club = resolveClub(q.get('clubId'), q.get('clubSlug'), admin.club);
-      if (!club) return sendJson(res, 200, { success: true, messages: [] });
-      if (!isAuthorizedForClub(admin, club)) return sendJson(res, 403, { success: false, message: 'Access denied.' });
-      const rows = db.prepare('SELECT m.*, a.name AS sender_name FROM coordinator_messages m LEFT JOIN admins a ON m.sent_by = a.id WHERE m.club_id = ? ORDER BY m.id DESC').all(club.id);
+      const hasClubFilter = Boolean(q.get('clubId') || q.get('clubSlug'));
+      if (!hasClubFilter && admin.role === 'super_admin') {
+        const rows = db.prepare(
+          'SELECT m.*, c.name AS club_name, c.slug AS club_slug, a.name AS sender_name FROM coordinator_messages m JOIN clubs c ON m.club_id = c.id LEFT JOIN admins a ON m.sent_by = a.id ORDER BY m.id DESC'
+        ).all();
+        return sendJson(res, 200, {
+          success: true,
+          messages: rows.map(r => ({
+            id: r.id,
+            clubId: r.club_id,
+            clubName: r.club_name,
+            clubSlug: r.club_slug,
+            subject: r.subject,
+            body: r.body,
+            senderName: r.sender_name || 'Super Admin',
+            timestamp: r.created_at
+          }))
+        });
+      }
+
+      const club = hasClubFilter
+        ? resolveClub(q.get('clubId'), q.get('clubSlug'), null)
+        : resolveClub(null, admin.club, admin.club);
+
+      if (!club) {
+        return sendJson(res, 200, { success: true, club: null, messages: [] });
+      }
+      if (!isAuthorizedForClub(admin, club)) {
+        return sendJson(res, 403, { success: false, message: 'Access denied.' });
+      }
+      const rows = db.prepare(
+        'SELECT m.*, c.name AS club_name, c.slug AS club_slug, a.name AS sender_name FROM coordinator_messages m JOIN clubs c ON m.club_id = c.id LEFT JOIN admins a ON m.sent_by = a.id WHERE m.club_id = ? ORDER BY m.id DESC'
+      ).all(club.id);
       return sendJson(res, 200, {
         success: true,
+        club: { id: club.id, slug: club.slug, name: club.name },
         messages: rows.map(r => ({
           id: r.id,
           clubId: r.club_id,
+          clubName: r.club_name,
+          clubSlug: r.club_slug,
           subject: r.subject,
           body: r.body,
           senderName: r.sender_name || 'Super Admin',
@@ -1187,10 +1423,10 @@ async function handleApi(req, res, urlObj) {
     if (method === 'POST') {
       if (admin.role !== 'super_admin') return sendJson(res, 403, { success: false, message: 'Super admin privileges required.' });
       const data = await readBody(req);
-      const subject = String(data.subject || '').trim();
-      const body = String(data.body || '').trim();
+      const subject = sanitizeText(data.subject, 255);
+      const body = sanitizeText(data.body, 5000);
       if (!subject || !body) return sendJson(res, 422, { success: false, message: 'Subject and message body are required.' });
-      const club = resolveClub(data.clubId, data.clubSlug);
+      const club = resolveClub(data.clubId, data.clubSlug, data.club);
       if (!club) return sendJson(res, 404, { success: false, message: 'Club not found.' });
       const info = db.prepare('INSERT INTO coordinator_messages (club_id, subject, body, sent_by) VALUES (?, ?, ?, ?)').run(club.id, subject, body, admin.id);
       return sendJson(res, 201, { success: true, id: Number(info.lastInsertRowid), message: 'Message sent to coordinator dashboard.' });
@@ -1215,34 +1451,68 @@ const MIME_TYPES = {
   '.webp': 'image/webp'
 };
 
+const BLOCKED_EXTENSIONS = new Set([
+  '.sqlite', '.sqlite3', '.sqlite-wal', '.sqlite-shm', '.db',
+  '.sql', '.php', '.env', '.zip', '.log', '.bak', '.md'
+]);
+const BLOCKED_BASENAMES = new Set([
+  'server.js', 'package.json', 'package-lock.json', '.env', '.env.example',
+  '.gitignore', '.htaccess'
+]);
+
 function serveStatic(req, res, urlObj) {
-  let reqPath = decodeURIComponent(urlObj.pathname);
+  let reqPath;
+  try {
+    reqPath = decodeURIComponent(urlObj.pathname);
+  } catch {
+    res.writeHead(400, { 'Content-Type': 'text/plain', ...SECURITY_HEADERS });
+    res.end('Bad Request');
+    return;
+  }
+
   if (reqPath === '/') reqPath = '/index.html';
+  if (reqPath.includes('\0')) {
+    res.writeHead(400, { 'Content-Type': 'text/plain', ...SECURITY_HEADERS });
+    res.end('Bad Request');
+    return;
+  }
 
-  const safePath = path.normalize(reqPath).replace(/^(\.\.[/\\])+/, '');
-  const filePath = path.join(ROOT_DIR, safePath);
+  const safePath = path.normalize(reqPath).replace(/^(\.\.[/\\])+/, '').replace(/^[/\\]+/, '');
+  const filePath = path.resolve(ROOT_DIR, safePath);
+  const rootWithSep = ROOT_DIR.endsWith(path.sep) ? ROOT_DIR : ROOT_DIR + path.sep;
 
-  if (!filePath.startsWith(ROOT_DIR)) {
-    res.writeHead(403);
+  if (filePath !== ROOT_DIR && !filePath.startsWith(rootWithSep)) {
+    res.writeHead(403, { 'Content-Type': 'text/plain', ...SECURITY_HEADERS });
     res.end('Forbidden');
     return;
   }
 
-  // Block direct access to SQLite database or server source
-  if (filePath.includes(`${path.sep}data${path.sep}`) || path.basename(filePath) === 'server.js') {
-    res.writeHead(403);
+  const relLower = path.relative(ROOT_DIR, filePath).toLowerCase();
+  const baseLower = path.basename(filePath).toLowerCase();
+  const ext = path.extname(filePath).toLowerCase();
+
+  // Block hidden files/dirs (.git, .env, etc.), database files, server files, configs, PHP sources, SQL dumps, zips
+  const segments = relLower.split(path.sep);
+  if (
+    segments.some(s => s.startsWith('.') || s === 'data' || s === 'api' || s === 'node_modules') ||
+    BLOCKED_BASENAMES.has(baseLower) ||
+    BLOCKED_EXTENSIONS.has(ext)
+  ) {
+    res.writeHead(403, { 'Content-Type': 'text/plain', ...SECURITY_HEADERS });
     res.end('Forbidden');
     return;
   }
 
   fs.stat(filePath, (err, stat) => {
     if (err || !stat.isFile()) {
-      res.writeHead(404, { 'Content-Type': 'text/plain' });
+      res.writeHead(404, { 'Content-Type': 'text/plain', ...SECURITY_HEADERS });
       res.end('Not Found');
       return;
     }
-    const ext = path.extname(filePath).toLowerCase();
-    res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream' });
+    res.writeHead(200, {
+      'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
+      ...SECURITY_HEADERS
+    });
     fs.createReadStream(filePath).pipe(res);
   });
 }

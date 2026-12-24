@@ -40,6 +40,8 @@
 
     let savedViaApi = false;
     let serverMessage = '';
+    let apiErrorMessage = '';
+    let receivedHttpResponse = false;
     try {
       const resp = await fetch('api/members.php', {
         method: 'POST',
@@ -54,13 +56,31 @@
           role
         })
       });
+      receivedHttpResponse = true;
       const payload = await resp.json().catch(() => ({}));
       if (resp.ok && payload.success) {
         savedViaApi = true;
         serverMessage = payload.message || 'Thanks! Your registration has been submitted.';
+      } else {
+        apiErrorMessage = payload.message || 'Unable to submit registration. Please check your details and try again.';
       }
     } catch (_) {
-      // Fall back to localStorage below when running offline
+      // Network error: fall back to localStorage below when running offline
+    }
+
+    if (receivedHttpResponse && !savedViaApi) {
+      if (submitBtn) submitBtn.disabled = false;
+      if (openBtn) { openBtn.disabled = false; openBtn.textContent = 'Register'; }
+      const msg = byId('reg_success');
+      if (msg) {
+        msg.className = 'alert alert-danger mt-3 mb-0';
+        msg.textContent = apiErrorMessage;
+        msg.style.display = 'block';
+        setTimeout(() => { msg.style.display = 'none'; msg.className = 'alert alert-success mt-3 mb-0'; }, 5000);
+      } else {
+        alert(apiErrorMessage);
+      }
+      return;
     }
 
     if (!savedViaApi) {

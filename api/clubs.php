@@ -36,6 +36,7 @@ switch ($method) {
 
 function handle_get_clubs(): void
 {
+    $sessionAdmin = get_session_admin();
     $mysqli = get_db_connection();
     $clubs = [];
 
@@ -48,11 +49,16 @@ function handle_get_clubs(): void
         $stmt = $mysqli->prepare('SELECT * FROM clubs WHERE LOWER(slug) = ? LIMIT 1');
         $stmt->bind_param('s', $slug);
     } else {
-        $publishedOnly = isset($_GET['published']) && $_GET['published'] === '1';
-        $sql = $publishedOnly
-            ? 'SELECT * FROM clubs WHERE published = 1 ORDER BY id ASC'
-            : 'SELECT * FROM clubs ORDER BY id ASC';
-        $stmt = $mysqli->prepare($sql);
+        $publishedOnly = (isset($_GET['published']) && $_GET['published'] === '1') || !$sessionAdmin;
+        if ($publishedOnly) {
+            $stmt = $mysqli->prepare('SELECT * FROM clubs WHERE published = 1 ORDER BY id ASC');
+        } elseif (($sessionAdmin['role'] ?? '') === 'super_admin') {
+            $stmt = $mysqli->prepare('SELECT * FROM clubs ORDER BY id ASC');
+        } else {
+            $adminClub = (string)($sessionAdmin['club'] ?? '');
+            $stmt = $mysqli->prepare('SELECT * FROM clubs WHERE published = 1 OR LOWER(slug) = LOWER(?) OR LOWER(name) = LOWER(?) ORDER BY id ASC');
+            $stmt->bind_param('ss', $adminClub, $adminClub);
+        }
     }
 
     if (!$stmt) {
@@ -64,6 +70,11 @@ function handle_get_clubs(): void
     $result = $stmt->get_result();
 
     while ($row = $result->fetch_assoc()) {
+        if ((isset($_GET['id']) || isset($_GET['slug'])) && empty($row['published'])) {
+            if (!$sessionAdmin || !is_authorized_for_club($sessionAdmin, $row)) {
+                continue;
+            }
+        }
         $clubs[] = format_club_row($row);
     }
 

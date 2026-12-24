@@ -28,13 +28,22 @@ switch ($method) {
 
 function handle_get_gallery(): void
 {
+    $sessionAdmin = get_session_admin();
     $mysqli = get_db_connection();
     $conditions = [];
     $params = [];
     $types = '';
 
-    if (isset($_GET['published']) && $_GET['published'] === '1') {
+    $forcePublished = (isset($_GET['published']) && $_GET['published'] === '1') || !$sessionAdmin;
+    if ($forcePublished) {
         $conditions[] = 'g.published = 1';
+        $conditions[] = 'c.published = 1';
+    } elseif (($sessionAdmin['role'] ?? '') !== 'super_admin') {
+        $adminClub = (string)($sessionAdmin['club'] ?? '');
+        $conditions[] = '((g.published = 1 AND c.published = 1) OR LOWER(c.slug) = LOWER(?) OR LOWER(c.name) = LOWER(?))';
+        $params[] = $adminClub;
+        $params[] = $adminClub;
+        $types .= 'ss';
     }
     if (!empty($_GET['clubId'])) {
         $conditions[] = 'g.club_id = ?';
